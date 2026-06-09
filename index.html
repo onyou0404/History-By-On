@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History By On</title>
+<style>
+@font-face { font-family: 'Pretendard'; font-weight: 300; src: url('/fonts/Pretendard-Light.otf') format('opentype'); }
+@font-face { font-family: 'Pretendard'; font-weight: 400; src: url('/fonts/Pretendard-Regular.otf') format('opentype'); }
+@font-face { font-family: 'Pretendard'; font-weight: 500; src: url('/fonts/Pretendard-Medium.otf') format('opentype'); }
+@font-face { font-family: 'Pretendard'; font-weight: 600; src: url('/fonts/Pretendard-SemiBold.otf') format('opentype'); }
+@font-face { font-family: 'Pretendard'; font-weight: 700; src: url('/fonts/Pretendard-Bold.otf') format('opentype'); }
+
+:root {
+  --blue: #0066cc;
+  --blue-dark: #004fa3;
+  --blue-light: rgba(0,102,204,0.08);
+  --blue-mid: rgba(0,102,204,0.14);
+  --ink: #1a1a1a;
+  --ink-muted: #555;
+  --ink-light: #888;
+  --canvas: #ffffff;
+  --parchment: #f7f7f8;
+  --parchment2: #f0f0f2;
+  --hairline: #e0e0e5;
+  --hairline-soft: rgba(0,0,0,0.06);
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --pill: 9999px;
+  --nav-h: 52px;
+  --subnav-h: 48px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Pretendard', -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Global Nav ── */
+#global-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+}
+.nav-logo {
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.4px;
+  cursor: pointer;
+  background: none; border: none; font-family: inherit;
+}
+.nav-links { display: flex; gap: 2px; }
+.nav-link {
+  font-size: 13px; font-weight: 400; color: var(--ink-muted);
+  padding: 5px 10px; border-radius: var(--r-sm);
+  cursor: pointer; transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
+  background: none; border: none; font-family: inherit;
+}
+.nav-link:hover { color: var(--ink); background: var(--parchment); }
+
+/* ── Sub Nav ── */
+#sub-nav {
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 999;
+  height: var(--subnav-h);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+}
+.subnav-title {
+  font-size: 13px; font-weight: 600; color: var(--ink-muted);
+  white-space: nowrap; flex-shrink: 0;
+}
+.subnav-tabs {
+  display: flex; gap: 4px; overflow-x: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.subnav-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  font-size: 12px; font-weight: 500; color: var(--ink-muted);
+  padding: 5px 12px; border-radius: var(--pill);
+  cursor: pointer; transition: all 0.15s;
+  background: none; border: 1px solid transparent;
+  font-family: inherit; white-space: nowrap;
+}
+.tab-btn:hover { background: var(--parchment); color: var(--ink); border-color: var(--hairline); }
+.tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.subnav-group {
+  font-size: 10px; font-weight: 700; color: var(--ink-light);
+  padding: 0 6px; white-space: nowrap; flex-shrink: 0;
+  border-left: 1px solid var(--hairline); margin-left: 2px;
+  height: 22px; display: flex; align-items: center;
+}
+/* 채워 넣은 빈칸 정답 표시 */
+.fill {
+  color: var(--blue); font-weight: 600;
+  border-bottom: 1.5px dotted var(--blue);
+  padding: 0 1px;
+}
+.fill-note {
+  font-size: 12px; color: var(--ink-light);
+  margin: 8px 0 0; font-style: normal;
+}
+
+/* ── Footer 워터마크 ── */
+#site-footer {
+  background: var(--parchment2);
+  border-top: 1px solid var(--hairline);
+  padding: 40px 28px 48px;
+  text-align: center;
+}
+.footer-brand {
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.4px; margin-bottom: 6px;
+}
+.footer-made {
+  font-size: 13px; font-weight: 500; color: var(--ink-muted);
+  letter-spacing: 0.2px;
+}
+.footer-watermark {
+  margin-top: 18px;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--ink-light);
+  opacity: 0.65;
+}
+.footer-watermark svg { width: 16px; height: 16px; }
+.footer-line {
+  margin-top: 14px;
+  font-size: 11px; color: var(--ink-light);
+}
+
+/* ── 독립투사 마퀴 ── */
+.marquee {
+  margin: 32px 0 8px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  /* 양 끝 페이드 처리 */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-eyebrow {
+  font-size: 11px; font-weight: 600; color: var(--ink-light);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 80s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 36px;
+  white-space: nowrap;
+  border-right: 1px solid var(--hairline);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.marquee-item:hover .marquee-kr { color: var(--blue); }
+.marquee-kr {
+  font-size: 17px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.3px; line-height: 1.2;
+}
+.marquee-en {
+  font-size: 11px; font-weight: 500; color: var(--ink-light);
+  letter-spacing: 0.5px; margin-top: 3px; text-transform: uppercase;
+}
+/* 인물 업적 툴팁 */
+#fighter-tooltip {
+  position: fixed;
+  z-index: 3000;
+  max-width: 280px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.16s, transform 0.16s;
+}
+#fighter-tooltip.show { opacity: 1; transform: translateY(0); }
+#fighter-tooltip .ft-name {
+  font-size: 14px; font-weight: 700; margin-bottom: 5px;
+  display: flex; align-items: baseline; gap: 7px;
+}
+#fighter-tooltip .ft-en {
+  font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.55);
+}
+#fighter-tooltip .ft-desc {
+  font-size: 12px; line-height: 1.55; color: rgba(255,255,255,0.85);
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* ── Layout ── */
+#main-wrap { margin-top: calc(var(--nav-h) + var(--subnav-h)); }
+
+.tile { padding: 72px 28px; display: none; }
+.tile.active { display: block; }
+.tile-light { background: var(--canvas); }
+.tile-parchment { background: var(--parchment); }
+.tile-parchment2 { background: var(--parchment2); }
+.tile-inner { max-width: 880px; margin: 0 auto; }
+
+/* ── Typography ── */
+.page-eyebrow {
+  font-size: 12px; font-weight: 600; color: var(--blue);
+  letter-spacing: 0.6px; text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.page-title {
+  font-size: 42px; font-weight: 700; line-height: 1.1;
+  letter-spacing: -1.2px; color: var(--ink);
+  margin-bottom: 16px;
+}
+.page-lead {
+  font-size: 18px; font-weight: 300; color: var(--ink-muted);
+  line-height: 1.6; margin-bottom: 52px;
+  max-width: 680px;
+}
+h2.section-head {
+  font-size: 22px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.5px; margin: 52px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--hairline);
+}
+h3.sub-head {
+  font-size: 17px; font-weight: 600; color: var(--ink);
+  margin: 32px 0 12px; letter-spacing: -0.3px;
+}
+
+/* ── Keyword highlight ── */
+.kw { color: var(--blue); font-weight: 600; }
+
+/* ── Cards ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px; margin: 18px 0;
+}
+.card {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  padding: 22px;
+}
+.tile-parchment .card, .tile-parchment2 .card { background: var(--canvas); }
+.card-tag {
+  display: inline-block;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: var(--pill);
+  margin-bottom: 10px; letter-spacing: 0.2px;
+}
+.tag-blue { background: rgba(0,102,204,0.1); color: #004fa3; }
+.tag-red { background: rgba(210,30,30,0.09); color: #a00; }
+.tag-green { background: rgba(22,140,60,0.1); color: #0a5c2a; }
+.tag-amber { background: rgba(200,110,0,0.1); color: #7a4400; }
+.card h4 { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.card p, .card li { font-size: 13px; color: var(--ink-muted); line-height: 1.65; }
+.card ul { padding-left: 16px; margin-top: 6px; }
+.card li { margin-bottom: 4px; }
+
+/* ── Tables ── */
+.compare-table {
+  width: 100%; border-collapse: collapse;
+  margin: 18px 0; font-size: 14px;
+  border-radius: var(--r-lg); overflow: hidden;
+  border: 1px solid var(--hairline);
+}
+.compare-table th {
+  background: var(--parchment2);
+  padding: 12px 16px; text-align: left;
+  font-weight: 600; font-size: 12px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-muted); letter-spacing: 0.2px;
+}
+.compare-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--hairline-soft);
+  vertical-align: top; line-height: 1.55;
+  color: var(--ink-muted);
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child {
+  font-weight: 600; color: var(--ink); font-size: 13px;
+  white-space: nowrap;
+}
+.compare-table tr:hover td { background: rgba(0,102,204,0.025); }
+
+/* ── Timeline ── */
+.timeline { margin: 28px 0; }
+.tl-item {
+  display: flex; gap: 20px; align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-year {
+  min-width: 52px; font-size: 12px; font-weight: 700;
+  color: var(--blue); padding-top: 10px;
+  letter-spacing: 0.2px; flex-shrink: 0;
+}
+.tl-events { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+.tl-btn {
+  display: inline-flex; align-items: center;
+  font-size: 13px; font-weight: 500;
+  padding: 7px 14px; border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--ink); cursor: pointer;
+  transition: all 0.15s; font-family: inherit;
+  box-shadow: var(--shadow-sm);
+}
+.tl-btn:hover {
+  background: var(--blue); color: #fff;
+  border-color: var(--blue);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,102,204,0.2);
+}
+.tl-btn:active { transform: scale(0.97); }
+
+/* ── Flow steps ── */
+.flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; align-items: center; }
+.flow-step {
+  background: var(--parchment);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 9px 14px;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.flow-arrow { font-size: 14px; color: var(--ink-light); font-weight: 400; }
+
+/* ── Info / Warn boxes ── */
+.info-box {
+  background: var(--blue-light);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding: 16px 20px; margin: 20px 0;
+  font-size: 14px; color: var(--ink); line-height: 1.65;
+}
+.info-box p { margin-top: 6px; }
+.info-box p:first-child { margin-top: 0; }
+.warn-box {
+  background: rgba(210,30,30,0.06);
+  border-left: 3px solid #c00;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding: 16px 20px; margin: 20px 0;
+  font-size: 14px; color: var(--ink); line-height: 1.65;
+}
+
+/* ── Pill list ── */
+.pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.pill {
+  font-size: 12px; font-weight: 500;
+  padding: 5px 12px; border-radius: var(--pill);
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted); background: var(--canvas);
+}
+
+/* ── Stats ── */
+.stat-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px; margin: 28px 0;
+}
+.stat-card {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  padding: 22px 20px; text-align: center;
+}
+.stat-num {
+  font-size: 34px; font-weight: 700; color: var(--blue);
+  letter-spacing: -1px; line-height: 1;
+  display: block; margin-bottom: 6px;
+}
+.stat-label { font-size: 12px; font-weight: 500; color: var(--ink-muted); line-height: 1.4; }
+
+/* ── Modal ── */
+#modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+#modal-overlay.open { display: flex; }
+#modal-box {
+  background: var(--canvas);
+  border-radius: 24px;
+  max-width: 580px; width: 100%;
+  max-height: 82vh; overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.06);
+  animation: modal-in 0.28s cubic-bezier(0.34,1.4,0.64,1);
+}
+@keyframes modal-in {
+  from { transform: scale(0.9) translateY(16px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-header {
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--hairline);
+  position: sticky; top: 0;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(8px);
+  border-radius: 24px 24px 0 0;
+}
+.modal-year {
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;
+}
+.modal-title {
+  font-size: 22px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.5px; line-height: 1.25;
+}
+.modal-body { padding: 22px 28px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section:last-child { margin-bottom: 0; }
+.modal-section-title {
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 7px;
+}
+.modal-section p { font-size: 14px; line-height: 1.7; color: var(--ink-muted); }
+.modal-footer {
+  padding: 16px 28px 24px;
+  display: flex; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--hairline);
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue); color: #fff;
+  padding: 10px 20px; border-radius: var(--pill);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  border: none; font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-primary:active { transform: scale(0.96); }
+.btn-secondary {
+  display: inline-flex; align-items: center;
+  background: transparent; color: var(--ink-muted);
+  padding: 10px 20px; border-radius: var(--pill);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--hairline); font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-secondary:hover { background: var(--parchment); color: var(--ink); }
+.btn-secondary:active { transform: scale(0.96); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .page-title { font-size: 28px; }
+  .page-lead { font-size: 16px; }
+  .tile { padding: 48px 18px; }
+  .nav-links { display: none; }
+  #global-nav { padding: 0 18px; }
+  #sub-nav { padding: 0 14px; }
+  .subnav-title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Global Nav -->
+<nav id="global-nav">
+  <button class="nav-logo" onclick="switchTab('home')">History By On</button>
+  <div class="nav-links">
+    <button class="nav-link" onclick="switchTab('home')">홈·연표</button>
+    <button class="nav-link" onclick="switchTab('j36')">조선 전기·후기</button>
+    <button class="nav-link" onclick="switchTab('t106')">근현대사</button>
+  </div>
+</nav>
+
+<!-- Sub Nav -->
+<div id="sub-nav">
+  <span class="subnav-title">목차</span>
+  <div class="subnav-tabs">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">홈 · 연표</button>
+    <span class="subnav-group">조선 전기·후기</span>
+    <button class="tab-btn" data-tab="j36" onclick="switchTab('j36')">36-37p</button>
+    <button class="tab-btn" data-tab="j38" onclick="switchTab('j38')">38-39p</button>
+    <button class="tab-btn" data-tab="j40" onclick="switchTab('j40')">40-41p</button>
+    <button class="tab-btn" data-tab="j44" onclick="switchTab('j44')">44-45p</button>
+    <button class="tab-btn" data-tab="j46" onclick="switchTab('j46')">46p</button>
+    <button class="tab-btn" data-tab="j48" onclick="switchTab('j48')">48-49p</button>
+    <span class="subnav-group">근현대사</span>
+    <button class="tab-btn" data-tab="t106" onclick="switchTab('t106')">106-107p</button>
+    <button class="tab-btn" data-tab="t108" onclick="switchTab('t108')">108-109p</button>
+    <button class="tab-btn" data-tab="t110" onclick="switchTab('t110')">110-111p</button>
+    <button class="tab-btn" data-tab="t112" onclick="switchTab('t112')">112-113p</button>
+    <button class="tab-btn" data-tab="t114" onclick="switchTab('t114')">114-115p</button>
+    <button class="tab-btn" data-tab="t116" onclick="switchTab('t116')">116-117p</button>
+    <button class="tab-btn" data-tab="t120" onclick="switchTab('t120')">120-123p</button>
+    <button class="tab-btn" data-tab="t124" onclick="switchTab('t124')">124-125p</button>
+    <button class="tab-btn" data-tab="t126" onclick="switchTab('t126')">126-127p</button>
+    <button class="tab-btn" data-tab="t132" onclick="switchTab('t132')">132-135p</button>
+    <button class="tab-btn" data-tab="t140" onclick="switchTab('t140')">140-141p</button>
+    <button class="tab-btn" data-tab="t142" onclick="switchTab('t142')">142-143p</button>
+    <button class="tab-btn" data-tab="t146" onclick="switchTab('t146')">146-149p</button>
+    <button class="tab-btn" data-tab="t150" onclick="switchTab('t150')">150-151p</button>
+    <button class="tab-btn" data-tab="t152" onclick="switchTab('t152')">152-157p</button>
+  </div>
+</div>
+
+<div id="main-wrap">
+
+<!-- ═══ HOME ═══ -->
+<section class="tile tile-parchment active" id="tab-home">
+  <div class="tile-inner">
+    <div class="page-eyebrow">개항기 ~ 국권 피탈</div>
+    <h1 class="page-title">한국 근현대사<br>연도별 총정리</h1>
+    <p class="page-lead">각 사건을 클릭하면 상세 설명과 함께 해당 교과서 페이지로 이동합니다.</p>
+
+    <div class="stat-row">
+      <div class="stat-card"><span class="stat-num">1854</span><span class="stat-label">개항의 시작</span></div>
+      <div class="stat-card"><span class="stat-num">1876</span><span class="stat-label">강화도 조약</span></div>
+      <div class="stat-card"><span class="stat-num">1894</span><span class="stat-label">동학·갑오개혁</span></div>
+      <div class="stat-card"><span class="stat-num">1910</span><span class="stat-label">국권 피탈</span></div>
+    </div>
+
+    <h2 class="section-head">단원 바로가기</h2>
+    <div class="card-grid">
+      <div class="card" style="cursor:pointer" onclick="switchTab('j36')">
+        <span class="card-tag tag-amber">조선 전기·후기</span>
+        <h4>36 – 49쪽</h4>
+        <p>조선 건국, 사림과 붕당, 왜란·호란, 조선 후기 정치, 세도 정치, 흥선 대원군</p>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="switchTab('t106')">
+        <span class="card-tag tag-blue">근현대사 (개항기)</span>
+        <h4>106 – 135쪽</h4>
+        <p>동아시아 개항, 열강의 침략, 개화 정책, 동학 농민 운동, 갑오개혁, 독립 협회, 국권 침탈</p>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="switchTab('t140')">
+        <span class="card-tag tag-green">근현대사 (구국 운동)</span>
+        <h4>140 – 157쪽</h4>
+        <p>국학 연구, 독도·간도, 열강의 경제 침탈, 경제적 구국 운동, 근대 문물과 의식</p>
+      </div>
+    </div>
+
+    <h2 class="section-head">연도별 주요 사건</h2>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <span class="tl-year">1854</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1854_kanagawa')">미일 화친 조약 (가나가와)</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1858</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1858_tianjin')">텐진 조약·통상 조약</button>
+          <button class="tl-btn" onclick="openModal('m1858_ansei')">안세이 5개국 조약</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1861</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1861_yangmu')">양무운동 시작</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1866</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1866_byongin')">병인박해</button>
+          <button class="tl-btn" onclick="openModal('m1866_sherman')">제너럴 셔먼호 사건</button>
+          <button class="tl-btn" onclick="openModal('m1866_yanyo')">병인양요</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1868</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1868_meiji')">메이지 유신</button>
+          <button class="tl-btn" onclick="openModal('m1868_oppert')">오페르트 도굴 사건</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1871</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1871_sinmi')">신미양요</button>
+          <button class="tl-btn" onclick="openModal('m1871_cheokwabi')">척화비 건립</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1873</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1873_gojong')">고종 친정·흥선대원군 하야</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1876</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1876_ganghwa')">강화도 조약</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1882</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1882_joseon_usa')">조미 수호 통상 조약</button>
+          <button class="tl-btn" onclick="openModal('m1882_imo')">임오군란</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1884</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1884_gapsin')">갑신정변</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1885</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1885_geomundo')">거문도 사건</button>
+          <button class="tl-btn" onclick="openModal('m1885_chungjung')">한반도 중립화론</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1893</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1893_boeun')">보은 집회 (교조 신원)</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1894</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1894_gaibu')">고부 봉기</button>
+          <button class="tl-btn" onclick="openModal('m1894_1cha')">동학 1차 봉기</button>
+          <button class="tl-btn" onclick="openModal('m1894_jeonju')">전주화약·집강소</button>
+          <button class="tl-btn" onclick="openModal('m1894_2cha')">2차 봉기·우금치</button>
+          <button class="tl-btn" onclick="openModal('m1894_gapoh')">갑오개혁(1·2차)</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1895</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1895_eulmi')">을미사변·을미개혁</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1896</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1896_agwan')">아관파천</button>
+          <button class="tl-btn" onclick="openModal('m1896_independence')">독립협회·독립신문 창설</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1898</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1898_manmin')">만민공동회·헌의6조</button>
+          <button class="tl-btn" onclick="openModal('m1898_byunbup')">변법자강운동 (청)</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1904</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1904_roja')">러일 전쟁</button>
+          <button class="tl-btn" onclick="openModal('m1904_hail1')">한일 의정서·1차 협약</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1905</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1905_eulsa')">을사늑약·저항 운동</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1907</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1907_hague')">헤이그 밀사·고종 퇴위</button>
+          <button class="tl-btn" onclick="openModal('m1907_jeongmi')">정미 7조약·군대 해산</button>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">1910</span>
+        <div class="tl-events">
+          <button class="tl-btn" onclick="openModal('m1910_annexation')">국권 피탈·한일 병합</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 106~107p ═══ -->
+<!-- ═══ 조선 36~37p ═══ -->
+<section class="tile tile-light" id="tab-j36">
+  <div class="tile-inner">
+    <div class="page-eyebrow">36 ~ 37쪽 · 조선의 성립과 발전</div>
+    <h1 class="page-title">조선의 건국과 발전</h1>
+    <p class="page-lead">위화도 회군으로 권력을 잡은 이성계가 새 왕조를 세우고, 성리학 이념을 바탕으로 통치 체제를 정비한 과정</p>
+
+    <h2 class="section-head">조선 왕조의 개창</h2>
+    <div class="flow">
+      <span class="flow-step">명의 쌍성총관부 직접 통치 통보</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">요동 정벌 추진</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">이성계 <span class="kw">위화도 회군</span> (1388)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">과전법 시행·정몽주 제거</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">새 왕조 건국 (1392)</span>
+    </div>
+    <div class="info-box">
+      국호 <span class="kw">'조선'</span>, <span class="kw">한양</span>으로 수도를 옮김. 신진 사대부와 급진 개혁파가 성리학 이념을 바탕으로 새 국가의 통치 체제를 세움.
+    </div>
+
+    <h2 class="section-head">국가 기틀의 마련 — 왕대별 정비</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>왕</th><th>주요 업적</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>태종</td><td>사병 혁파, <span class="kw">6조 직계제</span> 실시(국왕 중심 정치 추구), 호패법 실시</td></tr>
+        <tr><td>세종</td><td>훈민정음 창제, 집현전 설치, 경연 중시, <span class="kw">의정부 서사제</span> 실시(왕권과 신권의 조화)</td></tr>
+        <tr><td>세조</td><td>집현전과 경연 폐지, 6조 직계제 시행, <span class="kw">경국대전</span> 편찬 시작</td></tr>
+        <tr><td>성종</td><td>집현전을 계승한 <span class="kw">홍문관</span> 설치 및 경연 활성화, <span class="kw">경국대전</span> 반포(성문법에 바탕한 통치 체제 확립)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">중앙 제도와 지방 제도</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">중앙</span>
+        <h4>3사와 의정부 체제</h4>
+        <ul>
+          <li><span class="kw">의정부</span>: 국정 총괄 기구, 재상들이 합의하여 정책 심의·결정</li>
+          <li>6조: 실무 담당</li>
+          <li><span class="kw">3사</span>(사헌부·사간원·홍문관): 언론 기관으로 권력 독점·부정 방지</li>
+          <li>승정원·의금부: 왕권 뒷받침</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">지방</span>
+        <h4>8도 체제</h4>
+        <ul>
+          <li>전국을 8도로 나눔 (관찰사 파견)</li>
+          <li>부(부윤·부사)·목(목사)·군(군수)·현(현령·현감) — 수령 파견</li>
+          <li>면(면장)·리(이정): 지방민 유지 임명</li>
+          <li>향리: 행정 실무 담당 (고려보다 지위 격하)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="section-head">관리 등용 제도와 교육 제도</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>관리 등용 제도</th><th>교육 제도</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>과거</strong>: 문과·무과·잡과 실시, 양인 이상 응시 가능 / 천거·음서도 있으나 음서는 고려보다 혜택 축소(5품→2품)</td>
+          <td>유학 교육 기관: <strong>성균관·4부 학당</strong>(서울)·향교(지방) / 기술 교육은 해당 관청에서 시행</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 조선 38~39p ═══ -->
+<section class="tile tile-parchment" id="tab-j38">
+  <div class="tile-inner">
+    <div class="page-eyebrow">38 ~ 39쪽 · 조선의 성립과 발전</div>
+    <h1 class="page-title">사림의 성장과<br>붕당의 등장</h1>
+    <p class="page-lead">훈구 세력에 맞서 사림이 중앙 정계에 진출하고, 사화를 거쳐 붕당 정치가 형성되는 과정</p>
+
+    <h2 class="section-head">훈구 vs 사림</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>훈구</th><th>사림</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>기원</td><td>정도전 계열 및 세조 즉위에 공을 세운 세력</td><td>조선 건국에 반대한 정몽주의 후학들</td></tr>
+        <tr><td>정치 활동</td><td>15세기 정치 주도, 중앙 주요 관직 차지, 왕실과 혼인</td><td>성종 때 대거 등용, 주로 3사 같은 언론 기관에서 활동</td></tr>
+        <tr><td>경제 기반</td><td>지방에 대농장 운영(토지 확대)</td><td>지방의 중소 지주</td></tr>
+        <tr><td>사상</td><td>부국강병·사회 안정 위한 다양한 사상 인정</td><td>왕도 정치·향촌 자치 추구, 훈구의 부정·비리 비판</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">사화 — 사림의 시련</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>사건</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>무오사화</td><td>김종직의 <span class="kw">조의제문</span>이 사초로 채택되면서 훈구파가 사림 공격</td></tr>
+        <tr><td>갑자사화</td><td>연산군 생모 폐위 관련 훈구파·사림파 제거 → 중종반정으로 연산군 축출, 중종 즉위</td></tr>
+        <tr><td>기묘사화</td><td>중종 대 <span class="kw">조광조</span>의 개혁 정치에 대한 훈구파의 반발 → 소격서 폐지, <span class="kw">현량과</span> 실시, 소학 보급, <span class="kw">위훈 삭제</span> 주장, 공납 제도 개선</td></tr>
+        <tr><td>을사사화</td><td>명종 대 윤원형·윤임 등 외척 간 대립 속에서 사림 피해</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>사림의 복귀 기반:</strong> <span class="kw">서원</span>과 <span class="kw">향약</span>으로 향촌에서 세력 다지기 → 선조 때 다시 중앙에서 정국 주도
+    </div>
+
+    <h2 class="section-head">붕당의 등장</h2>
+    <div class="info-box">
+      <strong>계기:</strong> 척신 정치 청산과 <span class="kw">이조전랑</span> 임명 문제를 둘러싸고 기성 사림과 신진 사림이 대립
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>동인</th><th>서인</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>정치적 입장</td><td>신진 사림 중심, 외척 정치 청산 요구</td><td>기성 사림 중심, 외척 정치 청산에 소극적</td></tr>
+        <tr><td>학문의 계승</td><td>이황·조식의 학문 계승</td><td>이이·성혼의 학문 계승</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>붕당 정치의 기능:</strong> 재야 사림의 의견까지 폭넓게 수렴하여 공론에 따른 정치 + 붕당 상호 간 비판·견제
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 조선 40~41p ═══ -->
+<section class="tile tile-light" id="tab-j40">
+  <div class="tile-inner">
+    <div class="page-eyebrow">40 ~ 41쪽 · 조선의 성립과 발전</div>
+    <h1 class="page-title">왜란과 호란</h1>
+    <p class="page-lead">임진왜란과 정묘·병자호란이라는 두 차례 전란을 겪으며 동아시아 질서가 재편된 과정</p>
+
+    <h2 class="section-head">임진왜란 (1592)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-red">배경</span>
+        <h4>전란의 발발</h4>
+        <ul>
+          <li>조선: 국방 대책 미확립 (비변사 설치했으나 한계)</li>
+          <li>일본: <span class="kw">도요토미 히데요시</span>가 전국 통일 후 불만 세력의 관심을 외부로 돌리고 대륙 침략 시도</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">전개</span>
+        <h4>전쟁의 흐름</h4>
+        <ul>
+          <li>정명가도 구실로 침략 → 선조 피난 → 한성 함락</li>
+          <li>명에 원병 요청, <span class="kw">의병</span>과 수군의 활약</li>
+          <li>조·명 연합군 평양 탈환 → 휴전 협상 결렬</li>
+          <li>정유재란 → 도요토미 사후 일본군 철수</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-box">
+      <strong>결과:</strong> 조선 — 국토 황폐화·인구 감소·재정 악화·문화재 소실(경복궁, 불국사 등) / 일본 — 에도 막부 수립, 조선 자기공·인쇄공 통해 문화 발전 / 중국 — 명의 쇠퇴와 여진(후금)의 성장
+    </div>
+
+    <h2 class="section-head">광해군의 중립 외교와 호란</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">광해군</span>
+        <h4>전후 복구와 중립 외교</h4>
+        <ul>
+          <li>전후 복구 사업(양안·호적 작성), 대동법 실시</li>
+          <li>명과 후금 사이에서 <span class="kw">중립 외교</span> 추진</li>
+          <li><span class="kw">인조반정</span>: 서인이 중립 외교·정치 비판하며 광해군 축출, 인조 추대</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-red">호란</span>
+        <h4>정묘·병자호란</h4>
+        <ul>
+          <li><span class="kw">정묘호란</span>: 서인 정권의 친명배금 정책 → 후금 침입 → 형제 관계 화의</li>
+          <li><span class="kw">병자호란</span>: 후금이 '청'으로 국호 변경·군신 관계 요구 → 거부 → 청 침략, 인조 <span class="kw">남한산성</span> 항전 → 삼전도의 굴욕, 군신 관계 성립</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="section-head">북벌론과 북학론</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>북벌론</th><th>북학론</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>주장</td><td>호란 이후 오랑캐에게 당한 치욕을 씻고 명에 대한 의리를 지키자</td><td>청을 무작정 배척하지 말고 청을 따라 배우자</td></tr>
+        <tr><td>주도</td><td>효종(송시열·이완 등용), 군비 확장, 나선 정벌 시도</td><td>18세기 일부 실학자(박지원·박제가 등)</td></tr>
+        <tr><td>결과</td><td>청이 중원을 완전히 장악·세력 확대로 실현되지 못함</td><td>북학파 실학으로 발전</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 조선 44~45p ═══ -->
+<section class="tile tile-parchment" id="tab-j44">
+  <div class="tile-inner">
+    <div class="page-eyebrow">44 ~ 45쪽 · 조선 후기의 변화</div>
+    <h1 class="page-title">조선 후기 정치의 변화</h1>
+    <p class="page-lead">비변사 강화와 붕당 정치의 변질, 그리고 영조·정조의 탕평 정치</p>
+
+    <h2 class="section-head">비변사의 강화</h2>
+    <div class="info-box">
+      양 난을 거치며 <span class="kw">비변사</span>가 핵심 정치 기구로 부상 → 의정부와 6조의 기능 축소, 왕권 약화
+    </div>
+
+    <h2 class="section-head">붕당 정치의 변질</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-amber">예송</span>
+        <h4>현종 때 두 차례 발생</h4>
+        <ul>
+          <li>효종·효종비 사후 자의대비의 상복 입는 기간을 둘러싼 논쟁</li>
+          <li>효종의 정통성과 연계되어 서인·남인 대립 심화</li>
+          <li>1차 예송 — 서인 주장 수용 / 2차 예송 — 남인 주장 수용</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-red">환국</span>
+        <h4>숙종 때 정국 급변</h4>
+        <ul>
+          <li>국왕 주도로 집권 붕당이 급격히 교체</li>
+          <li>서인·남인이 번갈아 집권하며 상대 붕당 탄압</li>
+          <li>붕당 정치의 공존 원칙 붕괴</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="section-head">탕평 정치 — 영조 vs 정조</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>영조</th><th>정조</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>탕평·왕권 강화</td><td>자신의 의견을 따르는 탕평파 등용, 산림의 존재 부정, <span class="kw">서원</span> 정리, 이조전랑 권한 약화</td><td>노론뿐 아니라 남인·소론 등 포용하는 적극적 탕평책, <span class="kw">규장각</span> 확대, <span class="kw">초계문신제</span> 시행, <span class="kw">장용영</span> 설치, <span class="kw">수원 화성</span> 건설</td></tr>
+        <tr><td>민생 안정</td><td><span class="kw">균역법</span> 시행, 신문고 부활, 청계천 준설</td><td><span class="kw">통공 정책</span> 실시, <span class="kw">서얼</span> 차별 개선</td></tr>
+        <tr><td>편찬 사업</td><td>『속대전』, 『동국문헌비고』 등</td><td>『대전통편』, 『무예도보통지』 등</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 조선 46p ═══ -->
+<section class="tile tile-light" id="tab-j46">
+  <div class="tile-inner">
+    <div class="page-eyebrow">46쪽 · 조선 후기의 변화</div>
+    <h1 class="page-title">세도 정치와<br>농민 봉기</h1>
+    <p class="page-lead">소수 외척 가문의 권력 독점인 세도 정치, 삼정의 문란, 그리고 농민들의 봉기</p>
+
+    <h2 class="section-head">세도 정치 (정조 사후 3대 60여 년)</h2>
+    <div class="info-box">
+      <strong>전개:</strong> 안동 김씨·풍양 조씨 등 소수의 외척 가문이 정치(비변사)·군사적 권력(5군영 등) 독점<br>
+      <strong>결과:</strong> 언론의 비판·견제 기능 상실, 매관매직으로 인한 부정부패, 왕권 약화
+    </div>
+
+    <h2 class="section-head">삼정의 문란</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-amber">전정</span>
+        <h4>토지세</h4>
+        <p>토지에 세금을 부과하는 것. 정해진 것 이상으로 각종 부가세를 거둠.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">군정</span>
+        <h4>군포</h4>
+        <p>군 복무 대신 옷감(군포)을 거두는 것. 죽은 사람·어린아이에게도 부과(백골징포·황구첨정).</p>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">환곡</span>
+        <h4>곡식 대여</h4>
+        <p>농민에게 곡식 빌려 주고 이자와 함께 돌려받는 것. 가장 폐해가 컸던 항목.</p>
+      </div>
+    </div>
+
+    <h2 class="section-head">농민 봉기</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>봉기</th><th>배경</th><th>전개·결과</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="kw">홍경래의 난</span> (1811)</td><td>평안도 지역에 대한 차별과 정부의 과도한 수탈</td><td>신흥 상공업자·광산 노동자·농민 참여 → 청천강 이북 점령 → 정주성에서 관군에 진압</td></tr>
+        <tr><td><span class="kw">임술 농민 봉기</span> (1862)</td><td>경상 우병사 백낙신의 부정부패</td><td>몰락 양반 유계춘 중심 진주 봉기 → 전국 확산 → 안핵사·암행어사 파견, <span class="kw">삼정이정청</span> 설치(근본 해결 안 됨)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 조선 48~49p ═══ -->
+<section class="tile tile-parchment" id="tab-j48">
+  <div class="tile-inner">
+    <div class="page-eyebrow">48 ~ 49쪽 · 조선 후기의 변화</div>
+    <h1 class="page-title">흥선 대원군의<br>내정 개혁</h1>
+    <p class="page-lead">세도 정치의 폐단을 극복하고 왕권을 강화하기 위한 흥선 대원군의 통치 체제 재정비</p>
+
+    <div class="info-box">
+      19세기 조선은 안으로 <span class="kw">세도</span> 정치로 정치가 어지러웠고 <span class="kw">삼정</span>(전정·군정·환곡)의 폐단으로 백성이 수탈당함. 밖으로는 제국주의 열강이 통상을 요구. 철종이 후사 없이 죽자 어린 <span class="kw">고종</span>이 즉위하고, 아버지 흥선 대원군이 국정을 운영함.
+    </div>
+
+    <h2 class="section-head">통치 체제 재정비</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>항목</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>통치 체제 재정비</td><td>종친 세력 대거 등용·인재 고루 등용 / <span class="kw">비변사</span> 폐지 → 의정부·삼군부로 기능 분리 / 법전 편찬: <span class="kw">대전회통</span>, 『육전조례』</td></tr>
+        <tr><td>경복궁 중건</td><td>왕실 권위 회복 목적 / 비용 위해 원납전·사대문 통행세 징수, <span class="kw">당백전</span> 발행 / 폐단: 백성 강제 동원, 양반 묘지림 벌목 반발, 당백전으로 물가 폭등</td></tr>
+        <tr><td>삼정 개혁</td><td>전정 — 양전으로 은결 색출 / 군정 — <span class="kw">호포제</span> 실시(양반 호에도 군포 부과) / 환곡 — <span class="kw">사창제</span> 시행</td></tr>
+        <tr><td>서원 정리</td><td>서원의 면세·면역 특권 → 국가 재정 악화 / 전국에 47개소만 남기고 정리 → 재정 확보·민생 안정, but 유생들의 반발 → 흥선 대원군 실각의 한 원인</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section class="tile tile-light" id="tab-t106">
+  <div class="tile-inner">
+    <div class="page-eyebrow">106 ~ 107쪽</div>
+    <h1 class="page-title">동아시아의 개항과<br>근대화</h1>
+    <p class="page-lead">청과 일본이 서구 열강의 압력에 굴복하며 개항하고, 각자의 방식으로 근대화를 추진한 과정</p>
+
+    <h2 class="section-head">청의 개항과 양무운동</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-amber">아편 전쟁 (1840)</span>
+        <h4>개항의 시작</h4>
+        <ul>
+          <li>영국과의 아편 전쟁 패배 → <span class="kw">난징 조약</span> 체결</li>
+          <li>홍콩 할양, 5개 항구 개방</li>
+          <li>최혜국 대우·영사 재판권 인정</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-blue">텐진·베이징 조약 (1858~60)</span>
+        <h4>추가 개방</h4>
+        <ul>
+          <li>제2차 아편 전쟁 패배</li>
+          <li>10개 항구 추가 개방</li>
+          <li>기독교 포교 허용</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">양무운동 (1861~95)</span>
+        <h4>중체서용(中體西用)</h4>
+        <ul>
+          <li>전통 유교 체제 유지 + 서양 기술 도입</li>
+          <li>군수 공장·조선소 건설</li>
+          <li>청일 전쟁 패배로 한계 노출</li>
+        </ul>
+      </div>
+    </div>
+    <div id="yangmu-anchor"></div>
+    <div class="info-box">
+      <strong>핵심 개념:</strong> <span class="kw">중체서용(中體西用)</span> — 중국의 정신·사상·체제는 그대로 두고(<span class="kw">中體</span>), 서양의 기술만 수용(<span class="kw">西用</span>)한다는 양무운동의 기본 원칙
+    </div>
+
+    <h2 class="section-head">일본의 개항과 메이지 유신</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>미일 화친 조약 (1854)</th><th>안세이 5개국 조약 (1858)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>상대방</td><td>미국 (페리 제독)</td><td>미·영·프·러·네덜란드</td></tr>
+        <tr><td>내용</td><td>시모다·하코다테 개항</td><td>통상 조약, 5개 항구 개방</td></tr>
+        <tr><td>특징</td><td>무력 시위(흑선) 이후 체결</td><td>불평등 조약 (영사 재판권 등)</td></tr>
+      </tbody>
+    </table>
+
+    <div id="meiji-anchor"></div>
+    <h3 class="sub-head">메이지 유신 (1868) — 문명개화·부국강병</h3>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">정치 개혁</span>
+        <h4>왕정복고 선언</h4>
+        <ul>
+          <li>막부 타도, 천황 중심 중앙집권 체제</li>
+          <li>폐번치현 — 번 폐지, 현 설치</li>
+          <li>태정관 제도 → 내각제 도입</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">사회·경제 개혁</span>
+        <h4>근대화 추진</h4>
+        <ul>
+          <li>신분제 폐지, 사족(武士) 특권 해체</li>
+          <li>징병령·지조개정</li>
+          <li>철도·전신·우편 인프라 건설</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">문명개화 정책</span>
+        <h4>서양 문물 적극 수용</h4>
+        <ul>
+          <li>이와쿠라 사절단 파견 (1871~73)</li>
+          <li>서양식 교육 제도·의무 교육</li>
+          <li>양력 채택·서양 복식·건축 도입</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="byunbup-anchor"></div>
+    <h3 class="sub-head">변법자강 운동 (1898) — 청의 정치 개혁 시도</h3>
+    <div class="info-box">
+      <p><strong>배경:</strong> 청일 전쟁 패배 → 양무운동 한계 인식. 캉유웨이·량치차오 등 개혁파 등장.</p>
+      <p><strong>내용:</strong> 입헌군주제 수립 목표, 과거제·관료제 개혁, 근대적 교육·군사 제도 도입 시도.</p>
+      <p><strong>결과:</strong> 서태후 쿠데타(무술정변)로 103일 만에 실패 → <span class="kw">백일유신</span>으로도 불림.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 108~109p ═══ -->
+<section class="tile tile-parchment" id="tab-t108">
+  <div class="tile-inner">
+    <div class="page-eyebrow">108 ~ 109쪽</div>
+    <h1 class="page-title">서구 열강의 침략과<br>조선의 대응</h1>
+    <p class="page-lead">흥선대원군의 통상 수교 거부 정책과 서양 열강의 군사적 침략에 맞선 조선의 항전</p>
+
+    <div id="byongin-anchor"></div>
+    <h2 class="section-head">병인박해 (1866)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-red">배경</span>
+        <h4>천주교 탄압</h4>
+        <ul>
+          <li>러시아 남하 대응 위해 프랑스 선교사 활용 시도 → 계획 무산</li>
+          <li>보수 유생층의 반발 + 흥선대원군의 강경 탄압 결정</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">결과</span>
+        <h4>대규모 순교</h4>
+        <ul>
+          <li>프랑스 선교사 9명 처형</li>
+          <li>조선인 천주교 신자 약 8,000명 처형</li>
+          <li>병인양요의 직접적 원인 제공</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="sherman-anchor"></div>
+    <h2 class="section-head">제너럴 셔먼호 사건 (1866)</h2>
+    <div class="info-box">
+      미국 상선 제너럴 셔먼호가 대동강을 거슬러 올라와 통상을 요구하고 약탈 행위를 자행 → 평양 관민의 반격으로 선박 소각, 선원 전원 사망 → <span class="kw">신미양요(1871)</span>의 원인이 됨
+    </div>
+
+    <div id="yanyo-anchor"></div>
+    <h2 class="section-head">병인양요 (1866) — 프랑스의 침략</h2>
+    <div class="flow">
+      <span class="flow-step">병인박해 → 선교사 처형</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">로즈 제독 함대 출동</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">강화도 점령·약탈</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">정족산성 전투 (양헌수)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">프랑스군 철수</span>
+    </div>
+    <div class="warn-box">
+      <strong>약탈 피해:</strong> 외규장각 의궤 340여 책 및 은괴·무기 다수 약탈 → 의궤는 2011년 반환
+    </div>
+
+    <div id="oppert-anchor"></div>
+    <h2 class="section-head">오페르트 도굴 사건 (1868)</h2>
+    <div class="info-box">
+      독일 상인 오페르트가 통상 요구 거절 후, <strong>흥선대원군의 아버지(남연군) 묘</strong>를 도굴하여 유해를 협상 카드로 삼으려 시도 → 실패 → 조선의 <span class="kw">서양 혐오 감정</span>을 극대화시킴
+    </div>
+
+    <div id="sinmi-anchor"></div>
+    <h2 class="section-head">신미양요 (1871) — 미국의 침략</h2>
+    <div class="flow">
+      <span class="flow-step">셔먼호 사건 보복</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">로저스 함대 강화도 침공</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">초지진·덕진진 점령</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">광성보 전투 — 어재연 부대 항전</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">미국 철수</span>
+    </div>
+    <div class="info-box">
+      신미양요 이후 흥선대원군은 전국 각지에 <span class="kw">척화비</span>를 세워 쇄국 의지를 천명함.
+    </div>
+
+    <h2 class="section-head">양요 비교 정리</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>사건</th><th>연도</th><th>상대국</th><th>원인</th><th>결과</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>병인양요</td><td>1866</td><td>프랑스</td><td>병인박해</td><td>조선 항전·철수, 외규장각 약탈</td></tr>
+        <tr><td>오페르트 도굴</td><td>1868</td><td>독일(사인)</td><td>통상 거부</td><td>남연군 묘 도굴 시도 실패</td></tr>
+        <tr><td>신미양요</td><td>1871</td><td>미국</td><td>셔먼호 사건</td><td>광성보 격전·미국 철수, 척화비 건립</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 110~111p ═══ -->
+<section class="tile tile-light" id="tab-t110">
+  <div class="tile-inner">
+    <div class="page-eyebrow">110 ~ 111쪽</div>
+    <h1 class="page-title">조선의 개항</h1>
+    <p class="page-lead">고종 친정 이후 일본의 압력으로 맺은 강화도 조약과 서양 국가들과의 통상 조약 체결</p>
+
+    <div id="gojong-anchor"></div>
+    <h2 class="section-head">고종 친정 (1873)</h2>
+    <div class="info-box">
+      고종이 직접 정사를 주도 선언 → 흥선대원군 하야 → 민씨 척족 등장 → 개화 정책 추진 방향 전환
+    </div>
+
+    <div id="ganghwa-anchor"></div>
+    <h2 class="section-head">강화도 조약 (1876) — 조일 수호 조규</h2>
+    <div class="warn-box">
+      <strong>배경:</strong> 일본의 <span class="kw">운요호 사건</span>(1875) — 일본 군함이 강화도에 무단 침입, 포격 유발 후 이를 빌미로 조약 강요
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr><th>조항</th><th>내용</th><th>일본의 속셈</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1조</td><td>조선은 자주국 (청의 종주권 부정)</td><td>청의 간섭 배제</td></tr>
+        <tr><td>4·5조</td><td>부산·원산·인천 3항 개항</td><td>조선 시장 진출</td></tr>
+        <tr><td>7조</td><td>조선 해안 측량 자유</td><td>군사 지리 정보 수집</td></tr>
+        <tr><td>10조</td><td>개항장에서 일본인 <span class="kw">치외법권</span></td><td>일본인 범죄 재판권 면제</td></tr>
+        <tr><td>부록</td><td><span class="kw">무관세</span>·무역 및 일본 화폐 사용</td><td>경제적 수탈 기반</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>강화도 조약의 성격:</strong> 조선 최초의 근대적 조약이자 <span class="kw">불평등 조약</span> — 치외법권, 무관세, 해안 측량권 등 일방적 특권 부여
+    </div>
+
+    <div id="joseonusa-anchor"></div>
+    <h2 class="section-head">조선책략과 조미 수호 통상 조약 (1882)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-amber">조선책략 (1880)</span>
+        <h4>친중국·결일본·연미국</h4>
+        <ul>
+          <li>청국 외교관 황쭌셴 저술</li>
+          <li>러시아 남하 견제 위해 미국과 연대 주장</li>
+          <li>수신사 김홍집이 가져와 유포</li>
+          <li>위정척사파의 강렬한 반발 초래</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-blue">조미 조약 (1882)</span>
+        <h4>서양과 맺은 첫 조약</h4>
+        <ul>
+          <li>거중 조정 조항 (3국 중재)</li>
+          <li>최혜국 대우·치외법권 포함</li>
+          <li>청의 알선·주선으로 체결</li>
+          <li>이후 영·독·러·프 등 연이어 통상 조약</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 112~113p ═══ -->
+<section class="tile tile-parchment" id="tab-t112">
+  <div class="tile-inner">
+    <div class="page-eyebrow">112 ~ 113쪽</div>
+    <h1 class="page-title">개화 정책의 추진</h1>
+    <p class="page-lead">개항 이후 조선 정부의 근대화 정책 추진과 개화파의 분화, 해외 사절단 파견</p>
+
+    <h2 class="section-head">개화 기구: 통리기무아문 (1880)</h2>
+    <div class="info-box">
+      개화 정책을 총괄하는 최고 행정 기구 설치 → 12사(司) 운영, 별기군(신식 군대) 창설 → 임오군란 이후 폐지
+    </div>
+
+    <h2 class="section-head">온건 개화파 vs 급진 개화파</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>온건 개화파 (동도서기론)</th><th>급진 개화파 (문명개화론)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>대표 인물</td><td>김홍집, 김윤식, 어윤중</td><td>김옥균, 박영효, 홍영식, 서광범</td></tr>
+        <tr><td>모델</td><td>청의 <span class="kw">양무운동</span></td><td>일본의 <span class="kw">메이지 유신</span></td></tr>
+        <tr><td>개혁 방향</td><td>동양의 도(道) 유지 + 서양 기술 수용</td><td>정치·사회 제도까지 전면 개혁</td></tr>
+        <tr><td>속도</td><td>점진적·단계적 개혁</td><td>급진적·혁명적 변혁</td></tr>
+        <tr><td>이후 행적</td><td>갑오개혁 주도</td><td>갑신정변 주도 → 실패 후 망명</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">주요 해외 사절단</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">수신사 (1876~82)</span>
+        <h4>일본 파견 시찰단</h4>
+        <ul>
+          <li>1876년 김기수(1차), 1880년 김홍집(2차)</li>
+          <li>일본 근대화 시찰·문물 견학</li>
+          <li>김홍집 — 조선책략 가져옴</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">조사 시찰단 (1881)</span>
+        <h4>일본 비밀 파견</h4>
+        <ul>
+          <li>신사유람단이라고도 불림</li>
+          <li>어윤중·홍영식·박정양 등 62명</li>
+          <li>일본 각 성청·공장 시찰</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">영선사 (1881)</span>
+        <h4>청 파견 기술 습득</h4>
+        <ul>
+          <li>김윤식 인솔, 유학생 38명 파견</li>
+          <li>텐진 기기국에서 무기 제조 기술 습득</li>
+          <li>임오군란으로 조기 귀국 → 기기창 설립</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-blue">보빙사 (1883)</span>
+        <h4>미국 파견 사절단</h4>
+        <ul>
+          <li>조미 조약 체결 답례 방문</li>
+          <li>민영익 인솔, 홍영식 등 8명</li>
+          <li>미국 대통령 아서 면담, 근대 문물 시찰</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 114~115p ═══ -->
+<section class="tile tile-light" id="tab-t114">
+  <div class="tile-inner">
+    <div class="page-eyebrow">114 ~ 115쪽</div>
+    <h1 class="page-title">개화 정책에 대한 반발</h1>
+    <p class="page-lead">개화 정책에 반발한 위정척사 운동과 구식 군인들의 봉기인 임오군란</p>
+
+    <h2 class="section-head">위정척사 운동의 시기별 전개</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>시기</th><th>주요 인물</th><th>대응 대상</th><th>주요 주장·활동</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1860년대</td><td>이항로, 기정진</td><td>통상 수교 반대</td><td>척화주전론 — 서양과의 화친 자체를 거부</td></tr>
+        <tr><td>1870년대</td><td>최익현</td><td>강화도 조약 반대</td><td>왜양일체론 — 일본도 서양 오랑캐와 같다</td></tr>
+        <tr><td>1880년대</td><td>이만손, 홍재학</td><td>조선책략 유포 반대</td><td>영남만인소 — 조선책략 불태우고 처벌 요구</td></tr>
+        <tr><td>1890년대~</td><td>유인석, 최익현</td><td>을미사변·단발령 반발</td><td>을미의병·을사의병 봉기</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-box">
+      <strong>위정척사의 의미:</strong> <span class="kw">위정(衛正)</span> = 유교적 정도를 지키고 / <span class="kw">척사(斥邪)</span> = 사학(천주교·서양 문물)을 물리친다. 보수 유림층의 저항 운동.
+    </div>
+
+    <div id="imo-anchor"></div>
+    <h2 class="section-head">임오군란 (1882)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-red">배경</span>
+        <h4>구식 군인의 차별</h4>
+        <ul>
+          <li>별기군(신식) 우대 vs 구식 군인 차별</li>
+          <li>13개월 밀린 급료, 쌀에 모래 섞어 지급</li>
+          <li>민씨 척족의 부패·전횡에 대한 불만 폭발</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">전개</span>
+        <h4>봉기와 확산</h4>
+        <ul>
+          <li>구식 군인 봉기 → 흥선대원군 재집권</li>
+          <li>별기군 일본인 교관 호리모토 살해</li>
+          <li>일본 공사관 습격·불태움</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-blue">결과</span>
+        <h4>청의 개입과 피해</h4>
+        <ul>
+          <li>청군 출동 → 흥선대원군 청으로 납치</li>
+          <li><span class="kw">제물포 조약</span> — 일본에 배상금 50만 원</li>
+          <li>청의 내정 간섭 강화</li>
+          <li>일본군 공사관 경비 주둔 허용</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 116~117p ═══ -->
+<section class="tile tile-parchment" id="tab-t116">
+  <div class="tile-inner">
+    <div class="page-eyebrow">116 ~ 117쪽</div>
+    <h1 class="page-title">갑신정변과<br>열강의 대립</h1>
+    <p class="page-lead">급진 개화파의 쿠데타와 조선을 둘러싼 청·일·러의 각축전</p>
+
+    <div id="gapsin-anchor"></div>
+    <h2 class="section-head">갑신정변 (1884)</h2>
+    <div class="flow">
+      <span class="flow-step">청불전쟁 → 청군 일부 철수</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">우정총국 개국 축하연</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">김옥균 등 쿠데타 감행</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">14개조 개혁정강 발표</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">청군 개입 → 3일 천하</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">김옥균 등 일본 망명</span>
+    </div>
+
+    <h3 class="sub-head">14개조 개혁 정강 핵심 내용</h3>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">정치</span>
+        <h4>왕권 강화·청 종속 탈피</h4>
+        <ul>
+          <li>청에 대한 사대 허례 폐지</li>
+          <li>왕실 재정과 국가 재정 분리</li>
+          <li>의정부·6조 외 불필요한 관청 폐지</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">사회</span>
+        <h4>신분제·특권 폐지</h4>
+        <ul>
+          <li>문벌·신분제 폐지, 인민 평등권 확립</li>
+          <li>규장각 폐지</li>
+          <li>혜상공국 혁파</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">경제</span>
+        <h4>재정 개혁</h4>
+        <ul>
+          <li>지조법 개혁 (토지세 공정화)</li>
+          <li>호조로 재정 일원화</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn-box">
+      <strong>갑신정변의 한계:</strong> 민중의 지지 없이 소수 엘리트 중심 쿠데타 / 일본 군사력 의존 / 3일 만에 진압 → 이후 청의 내정 간섭 더욱 강화
+    </div>
+
+    <div id="geomundo-anchor"></div>
+    <h2 class="section-head">거문도 사건 (1885~87)</h2>
+    <div class="info-box">
+      <strong>배경:</strong> 러시아의 남하 위협 → 영국이 거문도(Port Hamilton)를 2년간 무단 점령<br>
+      <strong>의의:</strong> 조선이 열강의 각축장이 됨을 상징적으로 보여줌 → 조선 중립화론 대두
+    </div>
+
+    <div id="chungjung-anchor"></div>
+    <h2 class="section-head">한성 조약과 톈진 조약</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>한성 조약 (1885)</th><th>톈진 조약 (1885)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>당사국</td><td>조선-일본</td><td>청-일본</td></tr>
+        <tr><td>내용</td><td>일본에 배상금 지불, 사과 사절 파견</td><td>청·일 양국 군대 동시 철수, 향후 파병 시 상호 통보</td></tr>
+        <tr><td>의의</td><td>갑신정변 후속 처리</td><td>청일 전쟁(1894)의 법적 근거 제공</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ 120~123p ═══ -->
+<section class="tile tile-light" id="tab-t120">
+  <div class="tile-inner">
+    <div class="page-eyebrow">120 ~ 123쪽</div>
+    <h1 class="page-title">동학 농민 운동</h1>
+    <p class="page-lead">반봉건·반외세를 기치로 한 조선 역사상 최대 규모의 농민 봉기</p>
+
+    <div id="boeun-anchor"></div>
+    <h2 class="section-head">배경: 교조 신원 운동 (1892~93)</h2>
+    <div class="info-box">
+      <strong>교조 신원:</strong> 동학 창시자 최제우의 억울한 처형에 대한 명예 회복 요구<br>
+      <strong>보은 집회 (1893):</strong> 충북 보은에서 수만 명 집결, 교조 신원 + <span class="kw">척왜양창의</span> 구호 — 종교 운동에서 정치 운동으로 전환
+    </div>
+
+    <div id="gaibu-anchor"></div>
+    <h2 class="section-head">전봉준과 고부 봉기 (1894.1)</h2>
+    <div class="flow">
+      <span class="flow-step">고부 군수 조병갑 수탈</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">전봉준 등 봉기</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">고부 관아 점령·창고 개방</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">정부 회유·해산</span>
+    </div>
+
+    <div id="1cha-anchor"></div>
+    <h2 class="section-head">1차 봉기 (1894.3~5)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-red">무장포고문</span>
+        <h4>격문의 내용</h4>
+        <ul>
+          <li>"보국안민(保國安民)·제폭구민(除暴救民)"</li>
+          <li>탐관오리 제거, 외세 배격</li>
+          <li>반봉건·반외세 슬로건</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">황토현·황룡촌 전투</span>
+        <h4>관군 격파</h4>
+        <ul>
+          <li>황토현 전투 — 관군 대파 (4.7)</li>
+          <li>황룡촌 전투 — 경군까지 격파</li>
+          <li>전주성 점령 (5월)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="jeonju-anchor"></div>
+    <h2 class="section-head">전주화약과 집강소 (1894.5)</h2>
+    <div class="info-box">
+      <strong>전주화약:</strong> 청군·일본군이 파병되자 농민군이 정부와 협상 → 전주 화약 체결<br>
+      <strong>집강소(執綱所):</strong> 전라도 53개 군에 설치된 농민 자치 기구 — 폐정개혁안 12개조 실시
+    </div>
+    <h3 class="sub-head">폐정개혁안 12개조 주요 내용</h3>
+    <div class="pill-list">
+      <span class="pill">노비 문서 소각</span>
+      <span class="pill">칠반천인 차별 폐지</span>
+      <span class="pill">청상과부 재혼 허용</span>
+      <span class="pill">무명잡세 폐지</span>
+      <span class="pill">토지 균분</span>
+      <span class="pill">탐관오리 처벌</span>
+      <span class="pill">왜와 통하는 자 처형</span>
+    </div>
+
+    <div id="2cha-anchor"></div>
+    <h2 class="section-head">2차 봉기와 우금치 전투 (1894.9~11)</h2>
+    <div class="flow">
+      <span class="flow-step">일본의 경복궁 점령 (7월)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">반일 2차 봉기</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">남북접 연합 (전봉준+최시형)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">우금치 전투 (공주)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">일본군·관군의 신식 무기에 패배</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">전봉준 체포·처형</span>
+    </div>
+    <div class="warn-box">
+      <strong>의의와 한계:</strong> 반봉건·반외세의 민중 운동 / 이후 갑오개혁에 일부 반영 / 지도부 희생, 농촌 경제 피폐
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 124~125p ═══ -->
+<section class="tile tile-parchment" id="tab-t124">
+  <div class="tile-inner">
+    <div class="page-eyebrow">124 ~ 125쪽</div>
+    <h1 class="page-title">갑오·을미개혁</h1>
+    <p class="page-lead">일본의 강압 아래 추진된 조선 최대 규모의 근대적 제도 개혁</p>
+
+    <div id="gapoh-anchor"></div>
+    <h2 class="section-head">갑오개혁 — 1차·2차 비교</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>1차 갑오개혁 (1894.7~12)</th><th>2차 갑오개혁 (1894.12~95.7)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>추진 기구</td><td>군국기무처 (김홍집 내각)</td><td>홍범 14조 반포 후 개혁</td></tr>
+        <tr><td>정치</td><td>과거제 폐지, 6조→8아문, 탁지아문 재정 일원화</td><td>내각제 도입, 사법·행정 분리</td></tr>
+        <tr><td>사회</td><td><span class="kw">신분제 철폐</span> (노비제 폐지), 조혼 금지, 과부 재가 허용</td><td>교육 개혁 (한성사범학교 설립)</td></tr>
+        <tr><td>경제</td><td>도량형 통일, 은본위제 채택</td><td>지방 제도 개혁 (23부제)</td></tr>
+        <tr><td>특징</td><td>청일 전쟁 중 일본 압박 하에 추진</td><td>삼국 간섭 이후 일시 자주성 확보</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>홍범 14조(1895):</strong> 자주 독립 선언, 왕실과 국정 분리, 조세 법규화, 지방관 권한 제한 등 — 최초의 근대 헌법적 성격
+    </div>
+
+    <div id="eulmi-anchor"></div>
+    <h2 class="section-head">을미사변과 을미개혁 (1895)</h2>
+    <div class="warn-box">
+      <strong>을미사변 (1895.10):</strong> 일본 낭인들이 경복궁에 침입하여 <span class="kw">명성황후</span> 시해 — 국제적 만행
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-amber">을미개혁 주요 내용</span>
+        <h4>3차 개혁 (을미의병의 원인)</h4>
+        <ul>
+          <li><span class="kw">단발령</span> — 상투 자르기 강요</li>
+          <li>태양력 사용 (음력 → 양력)</li>
+          <li>소학교 설치 — 근대 교육</li>
+          <li>우편 사무 확장</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-red">을미의병 (1895~96)</span>
+        <h4>유생·농민의 봉기</h4>
+        <ul>
+          <li>을미사변 + 단발령에 반발</li>
+          <li>유인석(충청), 이소응(강원) 등 주도</li>
+          <li>아관파천 이후 고종의 해산 권고로 해산</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="agwan-anchor"></div>
+    <h2 class="section-head">아관파천 (1896.2)</h2>
+    <div class="flow">
+      <span class="flow-step">을미사변 이후 친일 내각</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">고종 러시아 공사관으로 피신</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">친러 내각 수립</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">일본 영향력 약화</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">러·일 각종 이권 쟁탈</span>
+    </div>
+    <div class="info-box">
+      아관파천 이후 고종은 1897년 환궁하여 <span class="kw">대한제국</span>을 선포하고 연호를 <span class="kw">광무</span>라 함
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 126~127p ═══ -->
+<section class="tile tile-light" id="tab-t126">
+  <div class="tile-inner">
+    <div class="page-eyebrow">126 ~ 127쪽</div>
+    <h1 class="page-title">독립 협회</h1>
+    <p class="page-lead">서재필·이승만·윤치호 등이 주도한 자주 독립·민권 운동 단체</p>
+
+    <div id="independence-anchor"></div>
+    <h2 class="section-head">독립 협회의 창설과 활동 (1896~98)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">독립신문 (1896.4)</span>
+        <h4>최초의 한글 민간 신문</h4>
+        <ul>
+          <li>서재필이 미국에서 귀국 창간</li>
+          <li>한글판·영문판 동시 발행</li>
+          <li>자주 독립·민권 사상 보급</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">독립문 건립 (1897)</span>
+        <h4>자주 독립의 상징</h4>
+        <ul>
+          <li>사대의 상징 영은문 철거</li>
+          <li>모화관 자리에 독립문 건립</li>
+          <li>국민 모금으로 건립</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">토론회·강연회</span>
+        <h4>민중 계몽</h4>
+        <ul>
+          <li>매주 토론회 개최</li>
+          <li>민권·자유·헌정 주제 토론</li>
+          <li>점차 정치 세력화</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="manmin-anchor"></div>
+    <h2 class="section-head">만민 공동회와 헌의 6조 (1898)</h2>
+    <div class="info-box">
+      <strong>관민 공동회 (1898.10):</strong> 독립협회 주도 + 정부 관리 참여 → <span class="kw">헌의 6조</span> 의결·고종에게 상소
+    </div>
+    <h3 class="sub-head">헌의 6조 주요 내용</h3>
+    <div class="pill-list">
+      <span class="pill">외국 이권 허가 시 대신·중추원 합의</span>
+      <span class="pill">재정은 탁지부로 일원화</span>
+      <span class="pill">중대 범죄 공개 재판</span>
+      <span class="pill">왕실 재정과 국가 재정 분리</span>
+      <span class="pill">내각은 다수결 원칙</span>
+      <span class="pill">의회 설립 (중추원 개편)</span>
+    </div>
+
+    <h2 class="section-head">독립 협회의 해산 (1898.12)</h2>
+    <div class="warn-box">
+      <strong>황국협회의 방해:</strong> 보수파 관료 + 보부상 조직 황국협회가 독립협회를 탄압<br>
+      <strong>고종의 해산 명령:</strong> 의회 설립 운동이 왕권 약화로 이어질 것을 우려 → 독립협회 강제 해산<br>
+      <strong>역사적 의의:</strong> 최초의 근대적 민권 운동, 이후 의회 민주주의 사상의 토대
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 132~135p ═══ -->
+<section class="tile tile-parchment" id="tab-t132">
+  <div class="tile-inner">
+    <div class="page-eyebrow">132 ~ 135쪽</div>
+    <h1 class="page-title">일본의 국권 침탈과<br>피탈 과정</h1>
+    <p class="page-lead">러일 전쟁을 발판으로 한 일본의 단계적 주권 침탈과 우리 민족의 저항</p>
+
+    <div id="roja-anchor"></div>
+    <h2 class="section-head">러일 전쟁 (1904~05)</h2>
+    <div class="info-box">
+      만주·한반도 지배권을 둘러싼 러·일 충돌 → 일본 승리 → <span class="kw">포츠머스 조약</span>으로 일본이 한국에 대한 독점적 지위 국제적 승인
+    </div>
+
+    <div id="hail1-anchor"></div>
+    <h2 class="section-head">단계적 국권 침탈 과정</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>조약</th><th>연도</th><th>핵심 내용</th><th>의미</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>한일 의정서</td><td>1904.2</td><td>군사 전략상 요지 사용권</td><td>군사 기지 사실상 점령</td></tr>
+        <tr><td>1차 한일 협약</td><td>1904.8</td><td>재정(메가타)·외교(스티븐스) 고문 파견</td><td>내정 간섭 시작</td></tr>
+        <tr><td><span class="kw">을사늑약</span> (2차)</td><td>1905.11</td><td>외교권 박탈, 통감부 설치</td><td>사실상 보호국화</td></tr>
+        <tr><td>정미 7조약</td><td>1907.7</td><td>행정권 장악, 일본인 차관 임명</td><td>내각 장악</td></tr>
+        <tr><td>기유각서</td><td>1909</td><td>사법권 박탈</td><td>사법권 완전 상실</td></tr>
+        <tr><td><span class="kw">한일 병합 조약</span></td><td>1910.8.29</td><td>국권 피탈, 조선총독부 설치</td><td>국가 소멸</td></tr>
+      </tbody>
+    </table>
+
+    <div id="eulsa-anchor"></div>
+    <h2 class="section-head">을사늑약에 대한 저항 (1905)</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-red">시일야방성대곡</span>
+        <h4>장지연의 논설</h4>
+        <ul>
+          <li>황성신문에 게재</li>
+          <li>"이 날을 목 놓아 통곡한다"</li>
+          <li>을사오적 규탄</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-amber">을사의병</span>
+        <h4>무장 항전</h4>
+        <ul>
+          <li>민종식·최익현 등 봉기</li>
+          <li>홍주성 전투(민종식)</li>
+          <li>태인 봉기(최익현)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-blue">순국 자결</span>
+        <h4>을사오적 규탄</h4>
+        <ul>
+          <li>민영환·조병세 자결 순국</li>
+          <li>을사오적: 이완용·박제순·이지용·이근택·권중현</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="hague-anchor"></div>
+    <h2 class="section-head">헤이그 밀사 사건과 고종 퇴위 (1907)</h2>
+    <div class="flow">
+      <span class="flow-step">고종 헤이그 만국 평화 회의에 밀사 파견</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">이준·이상설·이위종</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">회의 참석 거부 (일본 방해)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">고종 강제 퇴위</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">순종 즉위</span>
+    </div>
+
+    <div id="jeongmi-anchor"></div>
+    <h2 class="section-head">정미 7조약과 군대 해산 (1907)</h2>
+    <div id="annexation-anchor"></div>
+    <div class="info-box">
+      정미 7조약 체결 → 대한제국 군대 강제 해산 → 해산 군인들이 의병에 합류 → <span class="kw">정미의병</span> (가장 대규모) — 전국 13도 창의군 결성, 서울 진공 작전 시도
+    </div>
+
+    <h2 class="section-head">국권 피탈 (1910.8.29)</h2>
+    <div class="warn-box">
+      한일 병합 조약 강제 체결 → 조선총독부 설치 → 대한제국 소멸<br>
+      <strong>이후 독립운동:</strong> 독립 의군부·대한 광복회 등 비밀 결사 조직, 국외 독립운동 기지 건설 (간도·연해주·미주)
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><span class="stat-num">1905</span><span class="stat-label">을사늑약<br>외교권 박탈</span></div>
+      <div class="stat-card"><span class="stat-num">1907</span><span class="stat-label">군대 해산</span></div>
+      <div class="stat-card"><span class="stat-num">1910</span><span class="stat-label">국권 피탈</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 140~141p ═══ -->
+<section class="tile tile-light" id="tab-t140">
+  <div class="tile-inner">
+    <div class="page-eyebrow">140 ~ 145쪽 · 근대 국가 수립의 노력</div>
+    <h1 class="page-title">국학 연구와<br>종교·문예의 새 경향</h1>
+    <p class="page-lead">일제의 침략으로 위기에 처한 상황에서 활발해진 국어·국사 연구와 종교·문예의 변화</p>
+
+    <h2 class="section-head">국어·국사 연구</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>역사 연구</td><td>배경: 을사늑약 체결로 위기감 고조 → 민족의식 고취 / 신채호: '을지문덕전'·'이순신전' 등 영웅전 저술, '독사신론'에서 역사의 주체를 민족으로 설정 / 박은식: 대한매일신보·황성신문에 논설 게재, '국혼' 강조 / <span class="fill">조선광문회</span>: 우리 민족의 고전을 정리·간행하기 위해 최남선·박은식 등이 조직</td></tr>
+        <tr><td>국어 연구</td><td>한글 사용 확대: 갑오개혁 이후 공문서에 국한문 혼용체, '독립신문'·'제국신문' 등 순한글 신문 간행 / <span class="fill">국문연구소</span>(1907): 대한 제국 정부가 한글의 체계적 연구를 위해 설립, 지석영·주시경 등이 국문 정리·철자법 연구</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">종교와 문예의 새 경향</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>유교</td><td>박은식의 유교구신론: 민중적인 유교로 혁신할 것을 주장</td></tr>
+        <tr><td>불교</td><td>한용운의 조선불교유신론: 불교의 자주성 회복·근대화 운동 전개</td></tr>
+        <tr><td><span class="fill">천주교</span></td><td>조프 수호 통상 조약(1886)으로 포교의 자유 획득, 고아원·양로원 등 사회 사업</td></tr>
+        <tr><td>동학·천도교</td><td>3대 교주 손병희가 1905년 <span class="fill">천도교</span>로 개칭, 만세보 창간</td></tr>
+        <tr><td><span class="fill">대종교</span></td><td>나철·오기호 등이 창시, 이후 중광단을 조직해 무장 독립 투쟁 전개</td></tr>
+        <tr><td>개신교</td><td>근대 교육·서양 의술 보급에 기여, 미신 타파·평등사상 전파</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      <strong>문예:</strong> 신소설(이인직 '혈의 누', 이해조 '자유종', 안국선 '금수회의록') / 신체시(최남선 '해에게서 소년에게' — 전통 시조 운율에서 탈피, 순한글) / 창극·창가 유행, 유화 도입, 최초의 서양식 극장 원각사 설립
+    </div>
+    <p class="fill-note">※ <span class="fill">파란 점선</span>으로 표시된 부분은 교재 빈칸의 정답입니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 142~143p ═══ -->
+<section class="tile tile-parchment" id="tab-t142">
+  <div class="tile-inner">
+    <div class="page-eyebrow">142 ~ 143쪽 · 일본의 국권 침탈과 국권 수호 운동</div>
+    <h1 class="page-title">독도와 간도</h1>
+    <p class="page-lead">우리 영토 독도의 역사와 일본의 불법 점령, 그리고 청으로 넘어간 간도 영유권 문제</p>
+
+    <div id="dokdo-anchor"></div>
+    <h2 class="section-head">우리 땅 독도</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>시기</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>신라</td><td><span class="fill">지증왕</span> 때 이사부가 우산국 복속</td></tr>
+        <tr><td>조선</td><td><span class="fill">세종실록지리지</span>·「팔도총도」 등에서 조선 영토임을 명확히 함</td></tr>
+        <tr><td>1877년</td><td>일본 <span class="fill">태정관</span>(최고 행정 기관)이 독도가 조선 영토임을 분명히 함(태정관 지령)</td></tr>
+        <tr><td>1900.10</td><td><span class="fill">대한 제국 칙령 제41호</span> 발표 → 울릉도를 군으로 승격, 울릉 군수가 울릉도와 독도 관할</td></tr>
+        <tr><td>1905년</td><td><span class="fill">러일 전쟁</span> 중 일본이 독도를 불법 편입·점령(시마네현 고시)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">간도 영유권 문제</h2>
+    <div class="info-box">
+      <p><strong>1903년:</strong> <span class="fill">이범윤</span>을 간도 관리사로 임명 → 지역 주민 직접 관할</p>
+      <p><strong><span class="fill">간도 협약</span> 체결(1909) by 일본:</strong> 남만주 철도 부설권·탄광 채굴권 등을 얻는 조건으로 간도 영유권을 청에 넘김</p>
+    </div>
+    <p class="fill-note">※ <span class="fill">파란 점선</span>으로 표시된 부분은 교재 빈칸의 정답입니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 146~149p ═══ -->
+<section class="tile tile-light" id="tab-t146">
+  <div class="tile-inner">
+    <div class="page-eyebrow">146 ~ 149쪽 · 개항 이후의 변화</div>
+    <h1 class="page-title">열강의 경제 침탈</h1>
+    <p class="page-lead">강화도 조약 이후 거류지 무역에서 시작해 제국주의 열강의 이권 침탈로 이어진 경제 수탈</p>
+
+    <h2 class="section-head">거류지 무역과 개항 초기</h2>
+    <div class="info-box">
+      <p><strong>개항:</strong> 강화도 조약 후 <span class="fill">부산</span>·<span class="fill">원산</span>·<span class="fill">인천</span> 개항</p>
+      <p><strong>개항 초기:</strong> <span class="fill">거류지 무역</span> — 외국 상인이 개항장 10리(약 4km) 이내에서만 상업 활동 → 개항장 <span class="fill">객주·여각</span> 등 조선인 상인을 통해 상품 매각</p>
+      <p><strong>일본 상인 중심:</strong> <span class="fill">일본 화폐</span> 사용, <span class="fill">무관세</span>, 쌀과 잡곡을 제한 없이 살 수 있음 → 영국산 면직물 판매·곡물 대량 구매 → 국내 쌀값 폭등, 면직물 수공업 타격</p>
+    </div>
+
+    <h2 class="section-head">개항 초기 무역 관련 조약</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>조일 수호 조규(1876.2)</th><th>부록(1876.8)</th><th>무역 규칙(1876.8)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3개 항구 개방 / 영사재판권으로 일본 상인의 자유 활동 보장</td><td>개항장에서 일본 화폐 유통 허용</td><td>일본 상품 무관세 / 조선 양곡 무제한 수출</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">개항장을 넘은 무역</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th><span class="fill">조청 상민 수륙 무역 장정</span>(1882)</th><th>조일 통상 장정(1883)</th><th>조영 수호 통상 조약</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>임오군란 결과 체결 / 청 상인 양화진·한성에 점포 설치 가능</td><td>관세 부과, <span class="fill">방곡령 규정</span> but <span class="fill">최혜국 대우</span></td><td>영국 내지 통상 허용 → 최혜국 대우로 일본 상인도 가능해짐</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      조미 수호 통상 조약(1882): 조선 <span class="fill">최혜국 대우</span> 인정, <span class="fill">거중 조정</span> 등 / 이후 청·일 상인이 조선에서 경쟁
+    </div>
+
+    <h2 class="section-head">제국주의 열강의 이권 침탈</h2>
+    <div class="info-box">
+      <p><span class="fill">아관파천</span> 이후 제국주의 열강의 조선 이권 침탈 심화</p>
+      <p>러시아 — 광산 채굴권·삼림 채벌권 / 미국 — 운산 금광 등 광산·철도·전기·전차 부설권 / 영국·독일·프랑스 — 최혜국 대우 이용 / 일본 — 경인선·경부선 철도 부설권</p>
+    </div>
+
+    <h2 class="section-head">금융·재정 장악과 토지 약탈</h2>
+    <div class="info-box">
+      <p><strong>금융 장악:</strong> 재정 고문 <span class="fill">메가타</span>, <span class="fill">화폐 정리 사업</span> 추진(1905) → 일본 제일은행권이 법정 화폐가 됨. 상평통보·백동화를 바꾸는 과정에서 한국인 <span class="fill">중소 상공업자</span> 피해 극심, 막대한 <span class="fill">차관</span> 도입으로 재정이 일본에 예속</p>
+      <p><strong>토지 약탈:</strong> 1908년 <span class="fill">동양 척식 주식회사</span> 설립 → 약탈한 토지를 일본인에게 매매·양도, 식민지 지배의 기초 마련</p>
+    </div>
+    <p class="fill-note">※ <span class="fill">파란 점선</span>으로 표시된 부분은 교재 빈칸의 정답입니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 150~151p ═══ -->
+<section class="tile tile-parchment" id="tab-t150">
+  <div class="tile-inner">
+    <div class="page-eyebrow">150 ~ 151쪽 · 개항 이후의 변화</div>
+    <h1 class="page-title">경제적 구국 운동</h1>
+    <p class="page-lead">열강의 경제 침탈에 맞서 상권을 지키고 국채를 갚으려 한 민족의 경제 자주권 수호 노력</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>운동</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>상회사 설립·상권 수호</td><td>외국 상인 내륙 진출에 따른 상권 보호 필요 → 대동 상회·장통 상회 등 <span class="fill">상회사</span> 설립 / 서울 시전 상인의 철시 운동, <span class="fill">황국 중앙 총상회</span> 조직 → 상권 보호·외국 상인 불법 행위 예방 / 경강상인: 증기선 구입해 일본의 세곡 운반 독점에 맞섬</td></tr>
+        <tr><td>은행 설립</td><td>일본 금융 기관·자본 침투에 대응 → 조선은행(1896, 최초 근대 은행)·한성은행(1897)·대한천일은행(1899) / 한계: 자금 부족·운영 미숙, 화폐 정리 사업으로 몰락</td></tr>
+        <tr><td>방곡령 시행</td><td>일본의 쌀 대량 수입으로 쌀값 폭등·농민 피해 → 곡물 유출 막기 위해 함경도(1889)·황해도(1890)에서 <span class="fill">방곡령</span> 선포(조일 통상 장정) but 일본이 1개월 전 통보 규정 내세워 철회·배상금 요구</td></tr>
+        <tr><td>이권 수호 운동</td><td>독립 협회의 러·프·독 이권 침탈 저지(한러 은행 폐쇄, 러시아 절영도 조차 요구 저지, 독일·프랑스 광산 채굴권 저지) / 일제의 황무지 개간권 요구 저지 → 보안회 조직, 요구 철회</td></tr>
+        <tr><td>국채 보상 운동</td><td>배경: 일본 막대한 <span class="fill">차관</span> 도입으로 경제적 예속 심화 / 전개: <span class="fill">서상돈·김광제</span> 등이 대구에서 제창 → 서울에서 <span class="fill">국채 보상 기성회</span> 조직 → <span class="fill">대한매일신보</span> 등 언론사 후원 → 전국 확산 / 결과: <span class="fill">통감부</span>가 항일 운동으로 간주하여 탄압</td></tr>
+      </tbody>
+    </table>
+    <p class="fill-note">※ <span class="fill">파란 점선</span>으로 표시된 부분은 교재 빈칸의 정답입니다.</p>
+  </div>
+</section>
+
+<!-- ═══ 152~157p ═══ -->
+<section class="tile tile-light" id="tab-t152">
+  <div class="tile-inner">
+    <div class="page-eyebrow">152 ~ 157쪽 · 개항 이후의 변화</div>
+    <h1 class="page-title">근대 문물의 수용과<br>근대 의식의 확산</h1>
+    <p class="page-lead">근대 교육 기관의 설립, 민권·여성 의식의 성장, 언론 활동을 통한 민족의식 고취</p>
+
+    <h2 class="section-head">근대 교육 기관</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>구분</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>근대 교육의 시작</td><td><span class="fill">원산학사</span>(1883): 함경도 덕원 주민들이 세운 최초의 근대식 학교 / 동문학(1883): 외국어 통역관 양성 / <span class="fill">육영공원</span>(1886): 상류층 자제 교육, 미국인 강사 초빙</td></tr>
+        <tr><td>선교사 학교</td><td>배재 학당(1885)·이화 학당(1886) 등</td></tr>
+        <tr><td>근대 교육 제도</td><td>갑오개혁: <span class="fill">교육입국조서</span> 반포, 소학교·한성 사범 학교·외국어 학교 등 관립 학교 설립 / 광무개혁: 실업 학교 설립·유학생 파견</td></tr>
+        <tr><td>애국 계몽 운동기</td><td><span class="fill">대성</span> 학교·오산 학교 등 민족 학교 설립</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">민권·여성 의식의 성장</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-tag tag-blue">민권 의식</span>
+        <h4>평등 사회를 향한 진전</h4>
+        <ul>
+          <li>갑신정변: 신분제 폐지·인민평등권 주장</li>
+          <li>동학 농민 운동: 양반 중심 질서 타도·노비 제도 폐지</li>
+          <li>갑오개혁: 법제상 <span class="fill">신분제</span> 폐지</li>
+          <li>독립 협회: 천부 인권·평등 의식·국민 주권론 확산</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-tag tag-green">여성 의식</span>
+        <h4>여성의 사회 진출</h4>
+        <ul>
+          <li>북촌 여성 중심 <span class="fill">여권통문</span> 발표, 찬양회 조직</li>
+          <li>교육계·의료계 진출, 국채 보상 운동 참여</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="section-head">언론 활동</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>신문</th><th>특징</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="fill">한성순보</span> (1883)</td><td>최초의 신문, 박문국에서 간행, 정부 개화 정책 홍보·국제 정세 소개</td></tr>
+        <tr><td>독립신문 (1896)</td><td>최초 민간 발행 신문, 서재필 주도, 민중 계몽·국내 사정을 외국에 소개</td></tr>
+        <tr><td>제국신문 (1898)</td><td>서민층·부녀자층 대상</td></tr>
+        <tr><td>황성신문 (1898)</td><td>유림층 대상, 항일 논설(시일야방성대곡)</td></tr>
+        <tr><td><span class="fill">대한매일신보</span> (1904)</td><td>양기탁 등 애국지사 참여, 영국인 베델이 사장 → 의병 활동 호의적 보도, 국채 보상 운동 등 항일 운동에 앞장</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      언론의 역할: 민중 계몽·민족의식 고취 → 일제가 <span class="kw">신문지법</span>(1907)을 제정하여 탄압
+    </div>
+    <p class="fill-note">※ <span class="fill">파란 점선</span>으로 표시된 부분은 교재 빈칸의 정답입니다.</p>
+  </div>
+</section>
+
+
+</div><!-- /main-wrap -->
+
+<!-- ═══ Footer 워터마크 ═══ -->
+<footer id="site-footer">
+  <div class="marquee-eyebrow">이 땅을 지킨 사람들</div>
+  <div class="marquee">
+    <div class="marquee-track" id="fighters-track"></div>
+  </div>
+
+  <div class="footer-brand">History By On</div>
+  <div class="footer-made">Made by On, JH</div>
+  <div class="footer-watermark">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M4.5 16.5L9 6h2l4.5 10.5h-2l-1-2.4H7.5l-1 2.4h-2zm3.6-4.1h3.8L10 7.8l-1.9 4.6z" fill="currentColor"/>
+      <path d="M14 6h1.8v10.5H14V6z" fill="currentColor"/>
+    </svg>
+    <span>Powered by Claude (Anthropic)</span>
+  </div>
+  <div class="footer-line">© 2026 History By On · 학습용 자료</div>
+</footer>
+
+<div id="fighter-tooltip"></div>
+
+
+
+<!-- ═══ MODAL ═══ -->
+<div id="modal-overlay" onclick="closeModalOutside(event)">
+  <div id="modal-box">
+    <div class="modal-header">
+      <div class="modal-year" id="modal-year-text"></div>
+      <div class="modal-title" id="modal-title-text"></div>
+    </div>
+    <div class="modal-body" id="modal-body-content"></div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="gotoPage()">해당 페이지로 이동</button>
+      <button class="btn-secondary" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const modalData = {
+  m1854_kanagawa: { year:'1854년', title:'미일 화친 조약 (가나가와 조약)', tab:'t106', anchor:'yangmu-anchor', sections:[{title:'배경',content:'미국 해군 제독 매슈 페리(Perry)가 증기선(흑선) 함대를 이끌고 일본 에도 만에 나타나 개항을 요구. 군사적 압박에 굴복한 에도 막부가 조약을 체결.'},{title:'내용',content:'시모다·하코다테 두 항구 개방, 미국 선박에 연료·식량 제공, 미국 영사 주재 허용.'},{title:'의의',content:'일본이 200여 년의 쇄국 정책을 끝내고 서구에 문호를 개방한 결정적 사건. 이후 불평등 통상 조약으로 이어짐.'}]},
+  m1858_tianjin: { year:'1858년', title:'텐진 조약 (제2차 아편 전쟁)', tab:'t106', anchor:'yangmu-anchor', sections:[{title:'배경',content:'애로호 사건을 빌미로 영국·프랑스가 청에 전쟁을 선포한 제2차 아편 전쟁(1856~60).'},{title:'내용',content:'10개 항구 추가 개방, 베이징에 외국 공사 상주, 기독교 포교 허용, 아편 합법화, 배상금 지불.'},{title:'영향',content:'청의 국제적 위상 추락, 양무운동 추진의 계기 마련.'}]},
+  m1858_ansei: { year:'1858년', title:'안세이 5개국 조약', tab:'t106', anchor:'meiji-anchor', sections:[{title:'내용',content:'미·영·프·러·네덜란드 5개국과 통상 조약 체결. 항구 개방, 치외법권, 협정 관세율 등 불평등 조항 포함.'},{title:'결과',content:'존왕양이 운동 격화, 막부 타도 운동의 기폭제 → 메이지 유신으로 이어짐.'}]},
+  m1861_yangmu: { year:'1861년~', title:'양무운동 (洋務運動)', tab:'t106', anchor:'yangmu-anchor', sections:[{title:'구호',content:'중체서용(中體西用) — 동양의 정신·사상·체제는 유지하면서 서양의 기술만 수용.'},{title:'내용',content:'군수공장·조선소 건설, 근대적 육·해군 창설, 서양식 학교 설립, 해외 유학생 파견.'},{title:'한계',content:'청일 전쟁(1894) 패배로 한계 노출 → 변법자강운동으로 발전.'}]},
+  m1866_byongin: { year:'1866년', title:'병인박해', tab:'t108', anchor:'byongin-anchor', sections:[{title:'배경',content:'흥선대원군이 러시아의 남하를 막기 위해 프랑스 선교사를 활용하려다 계획이 무산됨. 보수 유림의 압력으로 대규모 천주교 탄압 시작.'},{title:'피해',content:'프랑스 선교사 9명 처형, 조선인 천주교 신자 약 8,000명 처형.'},{title:'결과',content:'병인양요의 직접적 원인이 됨.'}]},
+  m1866_sherman: { year:'1866년', title:'제너럴 셔먼호 사건', tab:'t108', anchor:'sherman-anchor', sections:[{title:'경과',content:'미국 상선 제너럴 셔먼호가 대동강을 거슬러 평양까지 올라와 통상을 강요하고 조선인을 억류하는 등 약탈 행위.'},{title:'결과',content:'평양 관민이 합심하여 반격, 선박을 불태우고 선원 24명 전원 사망. 5년 후 신미양요의 원인이 됨.'}]},
+  m1866_yanyo: { year:'1866년', title:'병인양요 — 프랑스의 침략', tab:'t108', anchor:'yanyo-anchor', sections:[{title:'원인',content:'병인박해로 프랑스 선교사 9명이 처형된 것에 대한 보복.'},{title:'전개',content:'로즈 제독이 7척의 군함을 이끌고 강화도를 점령. 외규장각 의궤 340여 책과 은괴 등을 약탈.'},{title:'격퇴',content:'정족산성 전투에서 양헌수 부대가 프랑스군을 격퇴. 결국 프랑스군 철수.'},{title:'의의',content:'외규장각 의궤는 2011년 영구 임대 형식으로 반환됨.'}]},
+  m1868_meiji: { year:'1868년', title:'메이지 유신', tab:'t106', anchor:'meiji-anchor', sections:[{title:'배경',content:'안세이 조약 이후 존왕양이 운동 → 막부 타도 → 왕정복고 선언.'},{title:'핵심 개혁',content:'폐번치현으로 중앙집권 강화, 신분제 폐지, 징병령, 지조개정, 문명개화(서양 문물 전면 도입).'},{title:'의의',content:'아시아 국가 중 최초로 근대화에 성공. 이후 팽창주의로 발전하여 이웃 국가 침략의 기반이 됨.'}]},
+  m1868_oppert: { year:'1868년', title:'오페르트 도굴 사건', tab:'t108', anchor:'oppert-anchor', sections:[{title:'경과',content:'독일 상인 오페르트가 두 차례 통상 요구를 거절당한 후, 흥선대원군의 아버지 남연군의 묘를 충남 덕산에서 도굴하여 유해를 협상 카드로 삼으려 시도.'},{title:'결과',content:'지역 주민과 관의 저항으로 실패. 오페르트는 도주.'},{title:'영향',content:'조선인의 서양인에 대한 혐오감 극대화. 흥선대원군의 쇄국 정책이 더욱 강화됨.'}]},
+  m1871_sinmi: { year:'1871년', title:'신미양요 — 미국의 침략', tab:'t108', anchor:'sinmi-anchor', sections:[{title:'원인',content:'제너럴 셔먼호 사건(1866)에 대한 보복 및 통상 요구.'},{title:'전개',content:'로저스 제독이 군함 5척을 이끌고 강화도 침공. 초지진·덕진진 점령 후 광성보 공격.'},{title:'광성보 전투',content:'어재연 부대가 끝까지 항전. 미군이 어재연 장군의 수자기(帥字旗)를 탈취. 수자기는 2007년 장기 임대 형식으로 반환됨.'},{title:'결과',content:'미군이 목적을 달성하지 못하고 철수. 흥선대원군은 전국에 척화비를 세워 쇄국 의지 천명.'}]},
+  m1871_cheokwabi: { year:'1871년', title:'척화비 건립', tab:'t108', anchor:'sinmi-anchor', sections:[{title:'내용',content:'신미양요 이후 흥선대원군이 전국 각지에 세운 비석. "서양 오랑캐가 침범할 때 싸우지 않으면 곧 화친하는 것이요, 화친을 주장하는 것은 나라를 파는 것이다"라는 내용 각인.'},{title:'의의',content:'조선의 확고한 통상 수교 거부 의지 표명. 강화도 조약 체결(1876) 이후 철거됨.'}]},
+  m1873_gojong: { year:'1873년', title:'고종 친정 — 흥선대원군 하야', tab:'t110', anchor:'gojong-anchor', sections:[{title:'내용',content:'고종이 성인이 되어 직접 정사를 주도한다고 선언. 흥선대원군이 하야하고 민씨 외척이 권력을 잡음.'},{title:'변화',content:'쇄국 정책에서 점진적 개방 정책으로 전환. 일본과의 교섭이 재개되어 강화도 조약으로 이어짐.'}]},
+  m1876_ganghwa: { year:'1876년', title:'강화도 조약 — 조일 수호 조규', tab:'t110', anchor:'ganghwa-anchor', sections:[{title:'배경',content:'1875년 일본 군함 운요호가 강화도에 무단 접근·포격 유발 → 이를 빌미로 조약 강요.'},{title:'불평등 조항',content:'치외법권(10조), 무관세 무역(부록), 해안 측량권(7조) 등 일방적으로 일본에 유리한 내용.'},{title:'의의',content:'조선 최초의 근대적 조약이자 불평등 조약. 이후 서구 열강과의 통상 조약 체결의 시작.'}]},
+  m1882_joseon_usa: { year:'1882년', title:'조미 수호 통상 조약', tab:'t110', anchor:'joseonusa-anchor', sections:[{title:'배경',content:'조선책략의 "연미국(聯美國)" 권고와 청의 알선으로 체결.'},{title:'내용',content:'거중 조정 조항(3국 중재), 최혜국 대우, 치외법권 등 포함. 조선이 서양 국가와 맺은 최초의 조약.'},{title:'의의',content:'이후 영·독·이탈리아·러시아·프랑스와도 연이어 통상 조약 체결. 조선이 국제 무대에 등장.'}]},
+  m1882_imo: { year:'1882년', title:'임오군란', tab:'t114', anchor:'imo-anchor', sections:[{title:'배경',content:'신식 군대(별기군) 창설로 구식 군인 차별 심화. 13개월 치 급료 미지급, 지급된 쌀에 모래가 섞여 분노 폭발.'},{title:'전개',content:'구식 군인 봉기 → 흥선대원군 재집권 → 일본 공사관 습격·불태움 → 민씨 일파 피신.'},{title:'결과',content:'청군 출동으로 진압, 흥선대원군 청으로 납치. 제물포 조약으로 일본에 배상금 50만 원 지불. 청의 내정 간섭 강화.'}]},
+  m1884_gapsin: { year:'1884년', title:'갑신정변 — 3일 천하', tab:'t116', anchor:'gapsin-anchor', sections:[{title:'주도 세력',content:'김옥균·박영효·홍영식·서광범 등 급진 개화파. 일본의 지원을 기대하며 쿠데타 감행.'},{title:'전개',content:'우정총국 개국 축하연 자리에서 거사. 민씨 고관들 살해, 개화당 정부 수립, 14개조 개혁정강 발표.'},{title:'결과',content:'청군의 개입으로 3일 만에 진압. 김옥균 등 일본으로 망명. 청의 내정 간섭 강화.'},{title:'의의',content:'최초의 근대적 정치 개혁 시도. 신분 평등, 재정 개혁, 자주 독립 등 선진적 내용 담음.'}]},
+  m1885_geomundo: { year:'1885~87년', title:'거문도 사건', tab:'t116', anchor:'geomundo-anchor', sections:[{title:'경과',content:'러시아의 남하에 위협을 느낀 영국이 조선 정부의 허가 없이 거문도(Port Hamilton)를 2년간 무단 점령.'},{title:'조선의 대응',content:'청의 중재로 영국 철수. 이 사건을 계기로 한반도 중립국화 주장이 대두되었으나 실현되지 않음.'},{title:'의의',content:'조선이 열강의 세력 각축장이 되었음을 보여주는 상징적 사건.'}]},
+  m1885_chungjung: { year:'1885년~', title:'한반도 중립화론', tab:'t116', anchor:'chungjung-anchor', sections:[{title:'내용',content:'거문도 사건 이후 부들러·유길준 등이 스위스·벨기에처럼 조선을 영세 중립국으로 만들자고 주장.'},{title:'한계',content:'열강들의 이해관계 충돌 및 조선의 국력 부재로 실현되지 못함.'}]},
+  m1893_boeun: { year:'1893년', title:'보은 집회 — 교조 신원 운동', tab:'t120', anchor:'boeun-anchor', sections:[{title:'교조 신원 운동',content:'동학 창시자 최제우가 혹세무민 죄로 처형된 것의 억울함을 풀어달라는 운동. 삼례·서울 복합상소 등으로 전개.'},{title:'보은 집회',content:'1893년 충북 보은에서 수만 명의 동학교도 집결. "척왜양창의(倡義)" 구호를 내걸며 반외세 정치 운동으로 전환.'},{title:'의의',content:'동학 농민 운동의 직접적 전 단계. 1894년 고부 봉기·1차 봉기로 이어짐.'}]},
+  m1894_gaibu: { year:'1894년 1월', title:'고부 봉기', tab:'t120', anchor:'gaibu-anchor', sections:[{title:'원인',content:'고부 군수 조병갑의 수탈 — 만석보 설치 후 수세 강제 징수, 불법 착취.'},{title:'전개',content:'전봉준이 농민 1,000여 명을 이끌고 고부 관아를 점령, 창고를 열어 곡식을 농민에게 돌려줌. 만석보 파괴.'},{title:'해산',content:'정부가 안핵사 이용태를 보내 회유하자 일시 해산. 이용태의 탄압이 오히려 1차 봉기의 불씨가 됨.'}]},
+  m1894_1cha: { year:'1894년 3~5월', title:'동학 농민 운동 1차 봉기', tab:'t120', anchor:'1cha-anchor', sections:[{title:'무장포고문',content:'"보국안민(保國安民)·제폭구민(除暴救民)" — 나라를 보호하고 백성을 편안케 하며, 폭정을 없애고 백성을 구하라.'},{title:'전투',content:'황토현 전투(4.7) — 관군 대파. 황룡촌 전투 — 경군까지 격파. 전주성 점령(5월).'},{title:'의의',content:'반봉건·반외세를 기치로 한 최대 규모의 농민 봉기. 조선 역사상 처음으로 농민이 관군을 물리침.'}]},
+  m1894_jeonju: { year:'1894년 5월', title:'전주화약과 집강소', tab:'t120', anchor:'jeonju-anchor', sections:[{title:'전주화약',content:'청군·일본군이 파병되자 농민군이 더 이상의 외세 개입을 막기 위해 정부와 협상, 전주에서 화약 체결.'},{title:'집강소',content:'전라도 53개 군에 농민 자치 행정 기구인 집강소 설치. 폐정개혁안 12개조를 실시.'},{title:'의의',content:'사실상 농민 자치 정부를 경험한 역사적 사례. 신분제 폐지, 토지 개혁 등 근대적 요구 담김.'}]},
+  m1894_2cha: { year:'1894년 9~11월', title:'2차 봉기와 우금치 전투', tab:'t120', anchor:'2cha-anchor', sections:[{title:'원인',content:'일본군이 경복궁을 무단 점령하고 청일 전쟁 발발 → 반일 구호로 2차 봉기.'},{title:'남북접 연합',content:'전봉준(남접)과 최시형(북접)이 연합하여 공주를 향해 진격.'},{title:'우금치 전투',content:'일본군과 관군의 신식 무기(연발 총기) 앞에 농민군이 참패. 수만 명 전사.'},{title:'결과',content:'전봉준 체포·처형(1895.3). 동학 농민 운동 사실상 종결. 일부 개혁 요구는 갑오개혁에 반영됨.'}]},
+  m1894_gapoh: { year:'1894~95년', title:'갑오·을미개혁', tab:'t124', anchor:'gapoh-anchor', sections:[{title:'1차 갑오개혁',content:'군국기무처 주도. 과거제 폐지, 신분제 철폐(노비제 폐지), 도량형 통일, 재정 일원화.'},{title:'2차 갑오개혁',content:'홍범 14조 반포. 내각제 도입, 사법·행정 분리, 지방 제도 23부제.'},{title:'의의',content:'조선 최대 규모의 근대적 제도 개혁. 그러나 일본의 강압 아래 추진되어 자주적 개혁이 아님.'}]},
+  m1895_eulmi: { year:'1895년', title:'을미사변과 을미개혁', tab:'t124', anchor:'eulmi-anchor', sections:[{title:'을미사변',content:'일본 공사 미우라 고로가 낭인(자객)들을 동원하여 경복궁에 침입, 명성황후를 시해. 국제적 만행.'},{title:'을미개혁',content:'단발령(상투 자르기), 태양력 사용, 소학교 설치, 우편 사무 확장.'},{title:'을미의병',content:'을미사변과 단발령에 반발하여 유인석·이소응 등이 의병 봉기.'}]},
+  m1896_agwan: { year:'1896년', title:'아관파천', tab:'t124', anchor:'agwan-anchor', sections:[{title:'내용',content:'고종이 을미사변의 위협을 피해 러시아 공사관으로 피신(1896.2~1897.2). 1년간 러시아 공사관에 체류.'},{title:'결과',content:'친일 내각 붕괴, 친러 내각 수립. 각국의 이권 침탈 가속(철도·광산·삼림 등).'},{title:'이후',content:'1897년 환궁 후 대한제국 선포, 연호 광무(光武) 사용, 황제 즉위.'}]},
+  m1896_independence: { year:'1896년', title:'독립협회와 독립신문 창설', tab:'t126', anchor:'independence-anchor', sections:[{title:'독립신문',content:'서재필이 1896년 4월 창간. 한글판·영문판 동시 발행. 최초의 한글 민간 신문으로 민권 사상 보급.'},{title:'독립협회',content:'서재필·이승만·윤치호 등 주도. 독립문 건립(영은문 철거 자리), 만민공동회 개최.'},{title:'의의',content:'근대적 민권 운동의 시작. 의회 설립 운동으로 발전하였으나 1898년 고종의 명으로 해산.'}]},
+  m1898_manmin: { year:'1898년', title:'만민공동회와 헌의 6조', tab:'t126', anchor:'manmin-anchor', sections:[{title:'만민공동회',content:'독립협회가 주도한 대규모 민중 집회. 자주 독립·이권 반납 등을 요구.'},{title:'헌의 6조 핵심',content:'외국 이권 허가 시 내각·중추원 합의, 재정 탁지부 일원화, 중추원(의회) 개편 등.'},{title:'해산',content:'황국협회의 방해 + 고종의 강제 해산 명령(1898.12). 의회 설립 운동은 무산됨.'}]},
+  m1898_byunbup: { year:'1898년', title:'변법자강운동 (청)', tab:'t106', anchor:'byunbup-anchor', sections:[{title:'배경',content:'청일 전쟁(1894) 패배로 양무운동의 한계 인식. 캉유웨이·량치차오 등 개혁파가 광서제를 설득.'},{title:'내용',content:'입헌군주제 수립 목표, 과거제 개혁, 근대적 교육·군사 제도 도입, 경제 개혁.'},{title:'실패',content:'서태후가 쿠데타(무술정변)를 일으켜 103일 만에 개혁 중단. 광서제 유폐, 캉유웨이·량치차오 망명. "백일유신"이라고도 불림.'}]},
+  m1904_roja: { year:'1904~05년', title:'러일 전쟁', tab:'t132', anchor:'roja-anchor', sections:[{title:'원인',content:'만주·한반도의 지배권을 둘러싼 러시아와 일본의 충돌. 일본이 러시아 뤼순 기지를 기습 공격으로 전쟁 시작.'},{title:'결과',content:'일본 승리. 포츠머스 조약(1905)으로 한국에 대한 일본의 독점적 지위 국제 승인, 사할린 남부 할양.'},{title:'의의',content:'아시아 국가가 유럽 열강을 이긴 최초의 사례. 이후 일본의 한국 지배 강화의 발판.'}]},
+  m1904_hail1: { year:'1904년', title:'한일 의정서·1차 한일 협약', tab:'t132', anchor:'hail1-anchor', sections:[{title:'한일 의정서 (1904.2)',content:'군사 전략상 요지 사용 허용. 사실상 일본군 조선 주둔 합법화.'},{title:'1차 한일 협약 (1904.8)',content:'재정 고문 메가타, 외교 고문 스티븐스 파견. 일본이 조선 내정에 간섭 시작.'}]},
+  m1905_eulsa: { year:'1905년 11월', title:'을사늑약 — 외교권 박탈', tab:'t132', anchor:'eulsa-anchor', sections:[{title:'내용',content:'조선의 외교권을 일본에 넘기고 통감부 설치. 초대 통감 이토 히로부미 부임.'},{title:'강제 체결',content:'고종이 반대했음에도 을사오적(이완용·박제순·이지용·이근택·권중현)이 서명. 국새 없이 날인됨.'},{title:'저항',content:'장지연 "시일야방성대곡", 민영환·조병세 자결 순국, 을사의병 봉기, 헤이그 밀사 파견(1907).'}]},
+  m1907_hague: { year:'1907년', title:'헤이그 밀사와 고종 퇴위', tab:'t132', anchor:'hague-anchor', sections:[{title:'헤이그 밀사',content:'고종이 네덜란드 헤이그 만국 평화 회의에 이준·이상설·이위종을 비밀리에 파견하여 을사늑약의 부당함을 호소.'},{title:'결과',content:'일본의 방해로 회의 참석 거부당함. 이준 열사 현지 순국.'},{title:'고종 강제 퇴위',content:'일본이 이를 빌미로 고종에게 퇴위 강요. 순종 즉위.'}]},
+  m1907_jeongmi: { year:'1907년', title:'정미 7조약과 군대 해산', tab:'t132', anchor:'jeongmi-anchor', sections:[{title:'정미 7조약',content:'행정 각부에 일본인 차관 임명. 내각의 실권을 일본이 장악.'},{title:'군대 해산',content:'대한제국 군대 강제 해산. 해산 군인들이 의병에 합류.'},{title:'정미의병',content:'가장 대규모·조직적인 의병 운동. 13도 창의군을 결성하고 서울 진공 작전 시도. 이인영·허위 등 주도.'}]},
+  m1910_annexation: { year:'1910년 8월 29일', title:'국권 피탈 — 한일 병합', tab:'t132', anchor:'annexation-anchor', sections:[{title:'과정',content:'1910년 8월 22일 한일 병합 조약 강제 체결, 8월 29일 공포. 대한제국이 소멸하고 일본 식민지가 됨.'},{title:'조선총독부',content:'초대 총독 데라우치 마사타케 부임. 헌병 경찰제로 무단 통치 시작.'},{title:'저항',content:'독립 의군부·대한 광복회 등 비밀 결사 조직. 만주·연해주·미주 등 국외 독립운동 기지 건설. 이후 3·1 운동(1919)으로 이어짐.'}]}
+};
+
+let currentModalTab = null;
+let currentModalAnchor = null;
+
+function openModal(key) {
+  const d = modalData[key];
+  if (!d) return;
+  currentModalTab = d.tab;
+  currentModalAnchor = d.anchor;
+  document.getElementById('modal-year-text').textContent = d.year;
+  document.getElementById('modal-title-text').textContent = d.title;
+  let html = '';
+  d.sections.forEach(s => {
+    html += `<div class="modal-section"><div class="modal-section-title">${s.title}</div><p>${s.content}</p></div>`;
+  });
+  document.getElementById('modal-body-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function gotoPage() {
+  closeModal();
+  if (!currentModalTab) return;
+  switchTab(currentModalTab);
+  if (currentModalAnchor) {
+    setTimeout(() => {
+      const el = document.getElementById(currentModalAnchor);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const tile = document.getElementById('tab-' + tabId);
+  if (tile) {
+    tile.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-tab="' + tabId + '"]').forEach(b => b.classList.add('active'));
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// 독립투사·국권 수호 인물 마퀴 (이름, 영문, 업적)
+const fighters = [
+  ['안중근', 'Ahn Jung-geun', '1909년 하얼빈역에서 초대 통감 이토 히로부미를 처단한 의병장. 옥중에서 동양 평화론을 집필했다.'],
+  ['신채호', 'Shin Chae-ho', "'독사신론'에서 역사의 주체를 민족으로 세운 민족주의 사학자. '을지문덕전' 등 영웅전을 저술했다."],
+  ['박은식', 'Park Eun-sik', "민족의 '국혼'을 강조한 사학자이자 언론인. 대한매일신보·황성신문에 논설을 실었다."],
+  ['한용운', 'Han Yong-un', "'조선불교유신론'으로 불교 자주성 회복과 근대화 운동을 이끈 승려이자 시인."],
+  ['최익현', 'Choe Ik-hyeon', '강화도 조약을 왜양일체론으로 반대하고, 을사늑약 후 태인에서 의병을 일으킨 위정척사 유생.'],
+  ['민영환', 'Min Yeong-hwan', '을사늑약의 부당함에 항거하여 자결로 순국한 대한제국의 관료.'],
+  ['유인석', 'Yu In-seok', '을미사변과 단발령에 맞서 을미의병을 일으킨 위정척사 계열 의병장.'],
+  ['전봉준', 'Jeon Bong-jun', '동학 농민 운동을 이끈 지도자. 보국안민·제폭구민을 내걸고 반봉건·반외세 봉기를 주도했다.'],
+  ['이준', 'Yi Jun', '1907년 헤이그 만국 평화 회의에 파견된 밀사. 회의 참석을 거부당한 뒤 현지에서 순국했다.'],
+  ['이상설', 'Yi Sang-seol', '헤이그 특사의 정사로 파견되어 을사늑약의 무효를 호소한 독립운동가.'],
+  ['이위종', 'Yi Wi-jong', '헤이그 특사의 일원으로 외국어 연설을 통해 일제의 침략을 국제 사회에 폭로했다.'],
+  ['서재필', 'Seo Jae-pil', "독립신문을 창간하고 독립협회를 이끈 개화·계몽 운동가. 독립문 건립을 주도했다."],
+  ['주시경', 'Ju Si-gyeong', '국문연구소에서 한글 문법을 정리한 한글학자. 근대 국어 연구의 기틀을 세웠다.'],
+  ['양기탁', 'Yang Gi-tak', '대한매일신보를 통해 항일 언론을 펴고 국채 보상 운동을 후원한 언론인.'],
+  ['손병희', 'Son Byeong-hui', '동학을 천도교로 개편한 3대 교주. 만세보를 창간하고 훗날 3·1 운동을 이끌었다.'],
+  ['나철', 'Na Cheol', '대종교를 창시하여 민족 종교를 세운 인물. 이후 중광단 등 무장 독립운동의 토대가 되었다.'],
+  ['어재연', 'Eo Jae-yeon', '신미양요 때 광성보에서 미군에 맞서 끝까지 항전한 조선의 장수.'],
+  ['양헌수', 'Yang Heon-su', '병인양요 때 정족산성에서 프랑스군을 격퇴한 조선의 장수.']
+];
+(function buildMarquee() {
+  const track = document.getElementById('fighters-track');
+  const tip = document.getElementById('fighter-tooltip');
+  if (!track) return;
+  // 두 번 반복하여 끊김 없는 무한 루프
+  const html = fighters.map(([kr, en], i) =>
+    `<div class="marquee-item" data-idx="${i}"><span class="marquee-kr">${kr}</span><span class="marquee-en">${en}</span></div>`
+  ).join('');
+  track.innerHTML = html + html;
+
+  function showTip(item) {
+    const f = fighters[+item.dataset.idx];
+    if (!f) return;
+    tip.innerHTML = `<div class="ft-name">${f[0]}<span class="ft-en">${f[1]}</span></div><div class="ft-desc">${f[2]}</div>`;
+    tip.classList.add('show');
+    positionTip(item);
+  }
+  function positionTip(item) {
+    const r = item.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - tw - 10));
+    let top = r.top - th - 12;
+    if (top < 10) top = r.bottom + 12; // 위 공간 부족하면 아래로
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  track.querySelectorAll('.marquee-item').forEach(item => {
+    item.addEventListener('mouseenter', () => showTip(item));
+    item.addEventListener('mouseleave', hideTip);
+  });
+})();
+</script>
+</body>
+</html>
